@@ -1,5 +1,21 @@
 // client/src/pages/StyleGuidePage.tsx
-// Living reference of the RICOVERSE tokens. Open /styleguide while building UI.
+// Living reference of RICOVERSE tokens and UI components. Open /styleguide while building UI.
+// When you add a component to components/ui, add a small demo here too.
+import { ShoppingBag } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Accordion, AccordionItem } from '@/components/ui/Accordion';
+import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Drawer } from '@/components/ui/Drawer';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { IconButton } from '@/components/ui/IconButton';
+import { Input } from '@/components/ui/Input';
+import { Modal } from '@/components/ui/Modal';
+import { Pagination } from '@/components/ui/Pagination';
+import { PasswordInput } from '@/components/ui/PasswordInput';
+import { Select } from '@/components/ui/Select';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { formatPrice } from '@/lib/formatPrice';
 
 const colors = [
@@ -12,62 +28,208 @@ const colors = [
   { name: 'ink', className: 'bg-ink', hex: '#121110' },
   { name: 'muted', className: 'bg-muted', hex: '#8a847c' },
   { name: 'line', className: 'bg-line', hex: '#e6e0d6' },
+  { name: 'clay', className: 'bg-clay', hex: '#c9a98a' },
 ];
 
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="space-y-6">
+      <h2 id={id} className="border-taupe border-b pb-3 text-2xl">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export function StyleGuidePage() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [page, setPage] = useState(6);
+
   return (
     <div className="bg-cream py-16">
       <div className="container-site space-y-16">
         <header>
           <p className="eyebrow">RICOVERSE</p>
-          <h1 className="mt-2 text-4xl">Style guide</h1>
+          <h1 className="mt-2 text-5xl">Style guide</h1>
+          <p className="text-ink-soft mt-3 max-w-xl">
+            Tokens and components every page is built from. Import components from{' '}
+            <code className="font-mono text-sm">@/components/ui/…</code>
+          </p>
         </header>
 
-        <section aria-labelledby="colors">
-          <h2 id="colors" className="text-2xl">
-            Colours
-          </h2>
-          <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <Section id="colors" title="Colours">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {colors.map((color) => (
               <li key={color.name} className="rounded-card bg-paper shadow-card p-3">
-                <div className={`rounded-card border-line h-20 border ${color.className}`} />
+                <div className={`rounded-card border-line h-16 border ${color.className}`} />
                 <p className="mt-3 text-sm font-medium">{color.name}</p>
                 <p className="text-muted font-mono text-xs">{color.hex}</p>
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
 
-        <section aria-labelledby="type" className="space-y-4">
-          <h2 id="type" className="text-2xl">
-            Typography
-          </h2>
-          <p className="eyebrow">Eyebrow — IBM Plex Mono 11px uppercase</p>
-          <p className="font-display text-5xl">Display — Fraunces</p>
-          <p className="font-display text-2xl">The Linen Overshirt</p>
-          <p className="text-ink-soft max-w-prose text-base">
-            Body — Inter. A relaxed overshirt cut from washed linen, finished with horn buttons and
-            a soft collar. True to size.
-          </p>
-          <p className="text-bronze font-mono text-lg">{formatPrice(4250)}</p>
-        </section>
-
-        <section aria-labelledby="buttons" className="space-y-4">
-          <h2 id="buttons" className="text-2xl">
-            Buttons (preview — real components come in WEB-2)
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            <button className="bg-ink text-paper hover:bg-bronze-dark h-11 px-7 font-mono text-sm tracking-[0.12em] uppercase">
-              Add to bag
-            </button>
-            <button className="border-ink hover:bg-ink hover:text-paper h-11 border px-7 font-mono text-sm tracking-[0.12em] uppercase">
-              Apply
-            </button>
-            <button className="text-bronze h-11 px-2 text-sm underline underline-offset-4">
-              Size guide →
-            </button>
+        <Section id="type" title="Typography">
+          <div className="space-y-4">
+            <p className="eyebrow">Eyebrow — IBM Plex Mono 11px uppercase</p>
+            <p className="font-display text-5xl">Display — Fraunces</p>
+            <p className="font-display text-2xl">The Linen Overshirt</p>
+            <p className="text-ink-soft max-w-prose text-base">
+              Body — Inter. A relaxed overshirt cut from washed linen, finished with horn buttons
+              and a soft collar. True to size.
+            </p>
+            <p className="text-bronze font-mono text-lg">{formatPrice(4250)}</p>
           </div>
-        </section>
+        </Section>
+
+        <Section id="buttons" title="Buttons, badges, icon buttons">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>Add to bag</Button>
+            <Button variant="outline">Apply</Button>
+            <Button variant="ghost">Cancel</Button>
+            <Button isLoading>Saving</Button>
+            <Button disabled>Sold out</Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>New</Badge>
+            <Badge tone="sale">-20%</Badge>
+            <Badge tone="bronze">Best seller</Badge>
+            <Badge tone="neutral">Low stock</Badge>
+            <Badge tone="success">In stock</Badge>
+            <Badge tone="cream">Pre-order</Badge>
+          </div>
+          <div className="bg-paper flex items-center gap-2 p-2">
+            <IconButton label="Open bag" count={3}>
+              <ShoppingBag />
+            </IconButton>
+            <IconButton label="Open bag">
+              <ShoppingBag />
+            </IconButton>
+          </div>
+        </Section>
+
+        <Section id="forms" title="Form fields">
+          <div className="bg-paper grid max-w-3xl gap-5 p-6 sm:grid-cols-2">
+            <Input label="Email" placeholder="you@example.com" />
+            <Input
+              label="Phone"
+              defaultValue="0171"
+              error="Enter a valid Bangladeshi mobile number"
+            />
+            <PasswordInput
+              label="Password"
+              placeholder="8+ characters"
+              hint="Use letters and numbers."
+            />
+            <Select
+              label="Size"
+              placeholder="Choose a size"
+              defaultValue=""
+              options={['XS', 'S', 'M', 'L', 'XL'].map((s) => ({ value: s, label: s }))}
+            />
+          </div>
+          <div className="max-w-3xl space-y-3">
+            <Alert>Incorrect email or password</Alert>
+            <Alert tone="success">Your address was saved.</Alert>
+          </div>
+        </Section>
+
+        <Section id="overlays" title="Modal and drawer">
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setModalOpen(true)}>
+              Open modal
+            </Button>
+            <Button variant="outline" onClick={() => setDrawerOpen(true)}>
+              Open drawer
+            </Button>
+          </div>
+          <Modal
+            open={modalOpen}
+            onClose={() => setModalOpen(false)}
+            title="Size guide"
+            description="Measurements in inches. Model is 5 ft 9 in and wears S."
+            footer={<Button onClick={() => setModalOpen(false)}>Done</Button>}
+          >
+            <table className="w-full text-left text-sm">
+              <thead className="text-eyebrow text-muted font-mono uppercase">
+                <tr>
+                  <th className="py-2">Size</th>
+                  <th>Chest</th>
+                  <th>Length</th>
+                </tr>
+              </thead>
+              <tbody className="divide-line divide-y">
+                {[
+                  ['S', '38', '27'],
+                  ['M', '40', '28'],
+                  ['L', '42', '29'],
+                ].map(([s, c, l]) => (
+                  <tr key={s}>
+                    <td className="py-2">{s}</td>
+                    <td>{c}</td>
+                    <td>{l}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Modal>
+          <Drawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            title="Your bag"
+            footer={
+              <Button fullWidth onClick={() => setDrawerOpen(false)}>
+                Continue shopping
+              </Button>
+            }
+          >
+            <EmptyState
+              icon={<ShoppingBag />}
+              title="Your bag is empty"
+              description="Pieces you add will wait here for you."
+            />
+          </Drawer>
+        </Section>
+
+        <Section id="feedback" title="Accordion, pagination, skeleton, empty state">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="bg-paper px-6">
+              <Accordion className="border-y-0">
+                <AccordionItem title="Fabric & fit" defaultOpen name="pdp">
+                  70% silk, 30% wool. True to size; model wears S.
+                </AccordionItem>
+                <AccordionItem title="Care instructions" name="pdp">
+                  Dry clean only. Cool iron on the reverse.
+                </AccordionItem>
+                <AccordionItem title="Delivery & returns" name="pdp">
+                  Inside Dhaka in 1–2 days, outside Dhaka in 3–5 days. Returns within 7 days.
+                </AccordionItem>
+              </Accordion>
+            </div>
+            <div className="space-y-6">
+              <Pagination page={page} totalPages={12} onPageChange={setPage} />
+              <div className="grid grid-cols-3 gap-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="space-y-2">
+                    <Skeleton className="aspect-[3/4] w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/3" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="bg-paper">
+            <EmptyState
+              icon={<ShoppingBag />}
+              title="No orders yet"
+              description="When you place an order it will appear here."
+              action={<Button variant="outline">Start shopping</Button>}
+            />
+          </div>
+        </Section>
       </div>
     </div>
   );

@@ -46,8 +46,42 @@
   --text-eyebrow: 0.6875rem; /* 11px mono labels, e.g. "NEW ARRIVALS" */
   --text-eyebrow--letter-spacing: 0.14em;
 
+  /* Image placeholder tones (until real product photos are uploaded) */
+  --color-clay: #c9a98a;
+  --color-stone: #bdb5a9;
+  --color-olive: #8f8c6e;
+
   /* Layout */
   --container-site: 80rem; /* 1280px max content width */
+  --header-height: 4.5rem;
+
+  /* Motion */
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-slide-in-left: slide-in-left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-in-right: slide-in-right 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
 }
 
 @layer base {
@@ -72,6 +106,24 @@
 
   ::selection {
     @apply bg-sand text-ink;
+  }
+
+  /* Native <dialog> (Modal, Drawer): dim the page and stop it scrolling behind */
+  dialog::backdrop {
+    background: rgb(18 17 16 / 0.45);
+    animation: var(--animate-fade-in);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
   }
 }
 
