@@ -27,13 +27,13 @@
   /* Text and actions */
   --color-ink: #121110; /* primary text, primary buttons */
   --color-ink-soft: #3d3a36; /* secondary text */
-  --color-muted: #8a847c; /* captions, meta, placeholders */
+  --color-muted: #67615a; /* captions, meta, placeholders — 4.5:1+ on every surface (WCAG AA) */
   --color-bronze: #6e4e2a; /* brand accent: headline accent, prices, links */
   --color-bronze-dark: #563b1e;
   --color-line: #e6e0d6; /* borders, input outlines */
 
   /* Feedback */
-  --color-success: #3f7a4a;
+  --color-success: #33683d;
   --color-error: #b3412e;
   --color-warning: #b7832f;
 
