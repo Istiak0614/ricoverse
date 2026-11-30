@@ -15,7 +15,7 @@ export function Logo({ className }: LogoProps) {
       to="/"
       aria-label="RICOVERSE home"
       className={cn(
-        'font-display text-ink text-xl font-semibold tracking-[0.18em] sm:text-2xl',
+        'font-display text-xl font-semibold tracking-[0.18em] text-ink sm:text-2xl',
         className,
       )}
     >

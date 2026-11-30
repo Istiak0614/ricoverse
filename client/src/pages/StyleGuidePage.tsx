@@ -34,7 +34,7 @@ const colors = [
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-6">
-      <h2 id={id} className="border-taupe border-b pb-3 text-2xl">
+      <h2 id={id} className="border-b border-taupe pb-3 text-2xl">
         {title}
       </h2>
       {children}
@@ -53,7 +53,7 @@ export function StyleGuidePage() {
         <header>
           <p className="eyebrow">RICOVERSE</p>
           <h1 className="mt-2 text-5xl">Style guide</h1>
-          <p className="text-ink-soft mt-3 max-w-xl">
+          <p className="mt-3 max-w-xl text-ink-soft">
             Tokens and components every page is built from. Import components from{' '}
             <code className="font-mono text-sm">@/components/ui/…</code>
           </p>
@@ -62,10 +62,10 @@ export function StyleGuidePage() {
         <Section id="colors" title="Colours">
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {colors.map((color) => (
-              <li key={color.name} className="rounded-card bg-paper shadow-card p-3">
-                <div className={`rounded-card border-line h-16 border ${color.className}`} />
+              <li key={color.name} className="rounded-card bg-paper p-3 shadow-card">
+                <div className={`h-16 rounded-card border border-line ${color.className}`} />
                 <p className="mt-3 text-sm font-medium">{color.name}</p>
-                <p className="text-muted font-mono text-xs">{color.hex}</p>
+                <p className="font-mono text-xs text-muted">{color.hex}</p>
               </li>
             ))}
           </ul>
@@ -76,11 +76,11 @@ export function StyleGuidePage() {
             <p className="eyebrow">Eyebrow — IBM Plex Mono 11px uppercase</p>
             <p className="font-display text-5xl">Display — Fraunces</p>
             <p className="font-display text-2xl">The Linen Overshirt</p>
-            <p className="text-ink-soft max-w-prose text-base">
+            <p className="max-w-prose text-base text-ink-soft">
               Body — Inter. A relaxed overshirt cut from washed linen, finished with horn buttons
               and a soft collar. True to size.
             </p>
-            <p className="text-bronze font-mono text-lg">{formatPrice(4250)}</p>
+            <p className="font-mono text-lg text-bronze">{formatPrice(4250)}</p>
           </div>
         </Section>
 
@@ -100,7 +100,7 @@ export function StyleGuidePage() {
             <Badge tone="success">In stock</Badge>
             <Badge tone="cream">Pre-order</Badge>
           </div>
-          <div className="bg-paper flex items-center gap-2 p-2">
+          <div className="flex items-center gap-2 bg-paper p-2">
             <IconButton label="Open bag" count={3}>
               <ShoppingBag />
             </IconButton>
@@ -111,7 +111,7 @@ export function StyleGuidePage() {
         </Section>
 
         <Section id="forms" title="Form fields">
-          <div className="bg-paper grid max-w-3xl gap-5 p-6 sm:grid-cols-2">
+          <div className="grid max-w-3xl gap-5 bg-paper p-6 sm:grid-cols-2">
             <Input label="Email" placeholder="you@example.com" />
             <Input
               label="Phone"
@@ -153,14 +153,14 @@ export function StyleGuidePage() {
             footer={<Button onClick={() => setModalOpen(false)}>Done</Button>}
           >
             <table className="w-full text-left text-sm">
-              <thead className="text-eyebrow text-muted font-mono uppercase">
+              <thead className="font-mono text-eyebrow text-muted uppercase">
                 <tr>
                   <th className="py-2">Size</th>
                   <th>Chest</th>
                   <th>Length</th>
                 </tr>
               </thead>
-              <tbody className="divide-line divide-y">
+              <tbody className="divide-y divide-line">
                 {[
                   ['S', '38', '27'],
                   ['M', '40', '28'],

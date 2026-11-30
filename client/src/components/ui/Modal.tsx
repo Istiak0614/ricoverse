@@ -43,19 +43,19 @@ export function Modal({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        'bg-paper text-ink shadow-card open:animate-pop-in m-auto w-[calc(100%-2rem)] p-0 backdrop:bg-transparent',
+        'm-auto w-[calc(100%-2rem)] bg-paper p-0 text-ink shadow-card backdrop:bg-transparent open:animate-pop-in',
         sizes[size],
       )}
     >
       {open && (
         <div className="flex max-h-[85dvh] flex-col">
-          <header className="border-line flex items-start justify-between gap-4 border-b px-6 py-4">
+          <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
             <div>
               <h2 id={titleId} className="text-2xl">
                 {title}
               </h2>
               {description && (
-                <p id={descriptionId} className="text-ink-soft mt-1 text-sm">
+                <p id={descriptionId} className="mt-1 text-sm text-ink-soft">
                   {description}
                 </p>
               )}
@@ -66,7 +66,7 @@ export function Modal({
           </header>
           <div className="overflow-y-auto px-6 py-5">{children}</div>
           {footer && (
-            <footer className="border-line flex justify-end gap-3 border-t px-6 py-4">
+            <footer className="flex justify-end gap-3 border-t border-line px-6 py-4">
               {footer}
             </footer>
           )}

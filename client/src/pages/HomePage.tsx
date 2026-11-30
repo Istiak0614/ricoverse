@@ -13,13 +13,13 @@ export function HomePage() {
           <br />
           <span className="text-bronze italic">made to be kept.</span>
         </h1>
-        <p className="text-ink-soft mt-6 max-w-xl text-base">
+        <p className="mt-6 max-w-xl text-base text-ink-soft">
           Considered clothing and accessories for every season — designed in Dhaka, built to last
           beyond the trend.
         </p>
         <Link
           to="/styleguide"
-          className="bg-ink text-paper hover:bg-bronze-dark mt-10 inline-flex h-11 items-center px-7 font-mono text-sm tracking-[0.12em] uppercase transition-colors"
+          className="mt-10 inline-flex h-11 items-center bg-ink px-7 font-mono text-sm tracking-[0.12em] text-paper uppercase transition-colors hover:bg-bronze-dark"
         >
           View style guide
         </Link>

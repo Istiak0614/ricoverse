@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 
 export function Accordion({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('divide-line border-line divide-y border-y', className)}>{children}</div>
+    <div className={cn('divide-y divide-line border-y border-line', className)}>{children}</div>
   );
 }
 
@@ -29,10 +29,10 @@ export function AccordionItem({ title, children, defaultOpen, name }: AccordionI
         {title}
         <Plus
           aria-hidden="true"
-          className="text-muted size-4 shrink-0 transition-transform duration-200 group-open:rotate-45"
+          className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45"
         />
       </summary>
-      <div className="text-ink-soft pb-5 text-sm leading-relaxed">{children}</div>
+      <div className="pb-5 text-sm leading-relaxed text-ink-soft">{children}</div>
     </details>
   );
 }

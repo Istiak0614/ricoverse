@@ -17,7 +17,7 @@ export function LoginPage() {
     <div>
       <p className="eyebrow">Welcome back</p>
       <h1 className="mt-2 text-4xl">Sign in</h1>
-      <p className="text-ink-soft mt-3 text-sm">
+      <p className="mt-3 text-sm text-ink-soft">
         {cameFromProtectedPage ? 'Please sign in to continue. ' : 'New to RICOVERSE? '}
         <Link
           to="/register"

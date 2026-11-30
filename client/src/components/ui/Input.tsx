@@ -18,7 +18,7 @@ export function Input({ label, error, hint, endAdornment, id, className, ...prop
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="text-eyebrow text-ink-soft block font-mono uppercase">
+      <label htmlFor={inputId} className="block font-mono text-eyebrow text-ink-soft uppercase">
         {label}
       </label>
       <div className="relative">
@@ -27,7 +27,7 @@ export function Input({ label, error, hint, endAdornment, id, className, ...prop
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'bg-paper text-ink placeholder:text-muted/70 h-12 w-full border px-4 text-sm transition-colors',
+            'h-12 w-full border bg-paper px-4 text-sm text-ink transition-colors placeholder:text-muted/70',
             'focus:outline-none',
             error ? 'border-error' : 'border-line hover:border-taupe focus:border-ink',
             endAdornment && 'pr-12',
@@ -40,11 +40,11 @@ export function Input({ label, error, hint, endAdornment, id, className, ...prop
         )}
       </div>
       {error ? (
-        <p id={`${inputId}-error`} role="alert" className="text-error text-xs">
+        <p id={`${inputId}-error`} role="alert" className="text-xs text-error">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${inputId}-hint`} className="text-muted text-xs">
+        <p id={`${inputId}-hint`} className="text-xs text-muted">
           {hint}
         </p>
       ) : null}
