@@ -19,9 +19,9 @@ export function ApiStatusBadge() {
   return (
     <div
       role="status"
-      className="rounded-pill border-line bg-paper/95 text-ink-soft shadow-card fixed bottom-3 left-3 z-50 flex max-w-[90vw] items-center gap-2 border px-3 py-1.5 font-mono text-xs backdrop-blur"
+      className="fixed bottom-3 left-3 z-50 flex max-w-[90vw] items-center gap-2 rounded-pill border border-line bg-paper/95 px-3 py-1.5 font-mono text-xs text-ink-soft shadow-card backdrop-blur"
     >
-      <span className={cn('rounded-pill size-2 shrink-0', dot)} aria-hidden="true" />
+      <span className={cn('size-2 shrink-0 rounded-pill', dot)} aria-hidden="true" />
       <span className="truncate">{label}</span>
     </div>
   );

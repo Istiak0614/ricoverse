@@ -24,7 +24,7 @@ export function RegisterPage() {
     <div>
       <p className="eyebrow">Join RICOVERSE</p>
       <h1 className="mt-2 text-4xl">Create account</h1>
-      <p className="text-ink-soft mt-3 text-sm">
+      <p className="mt-3 text-sm text-ink-soft">
         Already have an account?{' '}
         <Link
           to="/login"

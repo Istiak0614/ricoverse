@@ -16,7 +16,7 @@ export function AccountMenu({ user, onSignOut, isSigningOut }: AccountMenuProps)
     return (
       <Link
         to="/login"
-        className="text-ink hover:text-bronze inline-flex items-center gap-2 text-sm transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-ink transition-colors hover:text-bronze"
       >
         <UserRound className="size-4" aria-hidden="true" />
         Sign in
@@ -31,13 +31,13 @@ export function AccountMenu({ user, onSignOut, isSigningOut }: AccountMenuProps)
       {user.role === 'admin' && (
         <Link
           to="/admin"
-          className="text-bronze hidden items-center gap-1.5 hover:underline sm:inline-flex"
+          className="hidden items-center gap-1.5 text-bronze hover:underline sm:inline-flex"
         >
           <ShieldCheck className="size-4" aria-hidden="true" />
-          Admin
+          <span className="sr-only">Admin dashboard</span>
         </Link>
       )}
-      <Link to="/account" className="hover:text-bronze inline-flex items-center gap-2">
+      <Link to="/account" className="inline-flex items-center gap-2 hover:text-bronze">
         <UserRound className="size-4" aria-hidden="true" />
         <span className="max-w-24 truncate">{firstName}</span>
       </Link>
@@ -46,7 +46,7 @@ export function AccountMenu({ user, onSignOut, isSigningOut }: AccountMenuProps)
         onClick={onSignOut}
         disabled={isSigningOut}
         aria-label="Sign out"
-        className="text-muted hover:text-ink transition-colors disabled:opacity-50"
+        className="text-muted transition-colors hover:text-ink disabled:opacity-50"
       >
         <LogOut className="size-4" aria-hidden="true" />
       </button>

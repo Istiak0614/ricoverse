@@ -16,7 +16,7 @@ export function PasswordInput(props: Omit<InputProps, 'type' | 'endAdornment'>) 
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
-          className="text-muted hover:text-ink grid size-9 place-items-center transition-colors"
+          className="grid size-9 place-items-center text-muted transition-colors hover:text-ink"
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>

@@ -7,7 +7,7 @@ export function AuthLayout() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <aside className="bg-cream relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <aside className="relative hidden overflow-hidden bg-cream lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Logo />
 
         {/* Decorative arch, echoing a boutique window */}
@@ -15,13 +15,13 @@ export function AuthLayout() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-end justify-center"
         >
-          <div className="bg-sand h-[72%] w-[58%] rounded-t-full" />
-          <div className="bg-taupe/70 absolute bottom-0 h-[52%] w-[38%] rounded-t-full" />
+          <div className="h-[72%] w-[58%] rounded-t-full bg-sand" />
+          <div className="absolute bottom-0 h-[52%] w-[38%] rounded-t-full bg-taupe/70" />
         </div>
 
         <div className="relative max-w-md">
           <p className="eyebrow">Members get more</p>
-          <p className="font-display mt-4 text-4xl leading-tight">
+          <p className="mt-4 font-display text-4xl leading-tight">
             Early access to new drops, saved bags and{' '}
             <span className="text-bronze italic">faster checkout.</span>
           </p>
@@ -29,12 +29,12 @@ export function AuthLayout() {
       </aside>
 
       {/* Form panel */}
-      <main className="bg-paper flex flex-col">
+      <main className="flex flex-col bg-paper">
         <div className="flex items-center justify-between px-6 py-5 sm:px-10">
           <Logo className="lg:invisible" />
           <Link
             to="/"
-            className="text-ink-soft hover:text-ink text-sm underline-offset-4 hover:underline"
+            className="text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline"
           >
             ← Back to shop
           </Link>
