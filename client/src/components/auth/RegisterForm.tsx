@@ -89,10 +89,10 @@ export function RegisterForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-ink-soft flex items-start gap-3 text-sm">
+        <label className="flex items-start gap-3 text-sm text-ink-soft">
           <input
             type="checkbox"
-            className="accent-ink mt-0.5 size-4 shrink-0"
+            className="mt-0.5 size-4 shrink-0 accent-ink"
             aria-invalid={errors.acceptTerms ? true : undefined}
             {...register('acceptTerms')}
           />
@@ -109,7 +109,7 @@ export function RegisterForm({
           </span>
         </label>
         {errors.acceptTerms && (
-          <p role="alert" className="text-error text-xs">
+          <p role="alert" className="text-xs text-error">
             {errors.acceptTerms.message}
           </p>
         )}

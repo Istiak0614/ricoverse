@@ -91,7 +91,7 @@
   }
 
   body {
-    @apply bg-paper text-ink font-sans;
+    @apply bg-paper font-sans text-ink;
   }
 
   h1,
@@ -101,7 +101,7 @@
   }
 
   :focus-visible {
-    @apply outline-bronze outline-2 outline-offset-2;
+    @apply outline-2 outline-offset-2 outline-bronze;
   }
 
   ::selection {
@@ -130,11 +130,11 @@
 @layer components {
   /* Centered page width with responsive side padding */
   .container-site {
-    @apply max-w-site mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8;
   }
 
   /* Small uppercase mono label above a heading: <p class="eyebrow">New arrivals</p> */
   .eyebrow {
-    @apply text-eyebrow text-muted font-mono uppercase;
+    @apply font-mono text-eyebrow text-muted uppercase;
   }
 }

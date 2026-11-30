@@ -27,7 +27,7 @@ export function IconButton({
       aria-label={showCount ? `${label} (${count})` : label}
       title={label}
       className={cn(
-        'text-ink hover:bg-sand/50 relative inline-grid size-10 place-items-center transition-colors disabled:opacity-40 [&_svg]:size-5 [&_svg]:stroke-[1.5]',
+        'relative inline-grid size-10 place-items-center text-ink transition-colors hover:bg-sand/50 disabled:opacity-40 [&_svg]:size-5 [&_svg]:stroke-[1.5]',
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ export function IconButton({
       {showCount && (
         <span
           aria-hidden="true"
-          className="rounded-pill bg-ink text-paper absolute top-1 right-1 grid h-4 min-w-4 place-items-center px-1 font-mono text-[0.625rem] leading-none"
+          className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-pill bg-ink px-1 font-mono text-[0.625rem] leading-none text-paper"
         >
           {count > 99 ? '99+' : count}
         </span>

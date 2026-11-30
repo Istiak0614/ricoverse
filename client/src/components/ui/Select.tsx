@@ -37,7 +37,7 @@ export function Select({
       <label
         htmlFor={selectId}
         className={cn(
-          'text-eyebrow text-ink-soft block font-mono uppercase',
+          'block font-mono text-eyebrow text-ink-soft uppercase',
           hideLabel && 'sr-only',
         )}
       >
@@ -49,7 +49,7 @@ export function Select({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${selectId}-error` : undefined}
           className={cn(
-            'bg-paper text-ink h-12 w-full appearance-none border pr-10 pl-4 text-sm transition-colors focus:outline-none',
+            'h-12 w-full appearance-none border bg-paper pr-10 pl-4 text-sm text-ink transition-colors focus:outline-none',
             error ? 'border-error' : 'border-line hover:border-taupe focus:border-ink',
             className,
           )}
@@ -68,11 +68,11 @@ export function Select({
         </select>
         <ChevronDown
           aria-hidden="true"
-          className="text-muted pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
+          className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
         />
       </div>
       {error && (
-        <p id={`${selectId}-error`} role="alert" className="text-error text-xs">
+        <p id={`${selectId}-error`} role="alert" className="text-xs text-error">
           {error}
         </p>
       )}

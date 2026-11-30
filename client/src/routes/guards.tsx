@@ -11,7 +11,7 @@ import type { UserRole } from '@/types/user';
 
 export function SessionLoader() {
   return (
-    <div role="status" className="text-muted flex min-h-[50vh] items-center justify-center">
+    <div role="status" className="flex min-h-[50vh] items-center justify-center text-muted">
       <LoaderCircle className="size-6 animate-spin" aria-hidden="true" />
       <span className="sr-only">Checking your session…</span>
     </div>
