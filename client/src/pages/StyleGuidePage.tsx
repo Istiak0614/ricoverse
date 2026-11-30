@@ -26,7 +26,7 @@ const colors = [
   { name: 'blush', className: 'bg-blush', hex: '#fce6e3' },
   { name: 'bronze', className: 'bg-bronze', hex: '#6e4e2a' },
   { name: 'ink', className: 'bg-ink', hex: '#121110' },
-  { name: 'muted', className: 'bg-muted', hex: '#8a847c' },
+  { name: 'muted', className: 'bg-muted', hex: '#67615a' },
   { name: 'line', className: 'bg-line', hex: '#e6e0d6' },
   { name: 'clay', className: 'bg-clay', hex: '#c9a98a' },
 ];
