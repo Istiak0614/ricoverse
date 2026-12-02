@@ -1,45 +1,65 @@
 // client/src/pages/ShopPage.tsx
-// FRONTEND VERSION: sorts and pages the mock catalogue in memory.
-// Integration replaces this with useShopParams() + useProducts() — ShopView stays the same.
-import { useMemo, useState } from 'react';
+// Shop: filters/sort/page live in the URL (useShopParams), products come from the API (useProducts).
+import { RotateCcw } from 'lucide-react';
+import { useEffect } from 'react';
+import { getErrorMessage } from '@/api/axios';
 import { ShopView } from '@/components/shop/ShopView';
-import { mockProducts } from '@/mocks/products';
-import type { ProductSort } from '@/types/product';
-
-const PAGE_SIZE = 8;
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { useCategories, useProducts } from '@/hooks/useProducts';
+import { useShopParams } from '@/hooks/useShopParams';
+import { getShopHeading } from '@/lib/shopTitle';
 
 export function ShopPage() {
-  const [sort, setSort] = useState<ProductSort>('newest');
-  const [page, setPage] = useState(1);
+  const { params, hasFilters, setSort, setPage, clearFilters } = useShopParams();
+  const products = useProducts(params);
+  const categories = useCategories();
+  const { title, eyebrow } = getShopHeading(params, categories.data);
 
-  const sorted = useMemo(() => {
-    const list = [...mockProducts];
-    if (sort === 'price_asc') list.sort((a, b) => a.finalPrice - b.finalPrice);
-    if (sort === 'price_desc') list.sort((a, b) => b.finalPrice - a.finalPrice);
-    if (sort === 'rating') list.sort((a, b) => b.ratingAvg - a.ratingAvg);
-    if (sort === 'newest') list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return list;
-  }, [sort]);
-
-  const meta = {
-    page,
-    limit: PAGE_SIZE,
-    total: sorted.length,
-    totalPage: Math.ceil(sorted.length / PAGE_SIZE),
-  };
+  // A page number past the end (e.g. after filters changed) → go back to the last real page
+  const totalPage = products.data?.meta.totalPage;
+  useEffect(() => {
+    if (totalPage && (params.page ?? 1) > totalPage) setPage(totalPage);
+  }, [totalPage, params.page, setPage]);
 
   return (
-    <ShopView
-      title="All pieces"
-      description="Considered clothing and accessories, made to be kept."
-      products={sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
-      meta={meta}
-      sort={sort}
-      onSortChange={(next) => {
-        setSort(next);
-        setPage(1);
-      }}
-      onPageChange={setPage}
-    />
+    <>
+      <title>{`${title} — RICOVERSE`}</title>
+      <ShopView
+        title={title}
+        eyebrow={eyebrow}
+        products={products.data?.products ?? []}
+        meta={products.data?.meta}
+        isLoading={products.isPending}
+        isRefreshing={products.isPlaceholderData}
+        sort={params.sort ?? 'newest'}
+        onSortChange={setSort}
+        onPageChange={(page) => {
+          setPage(page);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        emptyAction={
+          hasFilters ? (
+            <Button variant="outline" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          ) : undefined
+        }
+        error={
+          products.isError ? (
+            <Alert>
+              <p>{getErrorMessage(products.error)}</p>
+              <button
+                type="button"
+                onClick={() => void products.refetch()}
+                className="mt-2 inline-flex items-center gap-1.5 font-medium underline underline-offset-4"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" /> Try again
+              </button>
+            </Alert>
+          ) : undefined
+        }
+      />
+    </>
   );
 }

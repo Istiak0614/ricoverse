@@ -5,6 +5,7 @@ import { AuthRoutes } from '../modules/auth/auth.routes';
 import { CategoryRoutes } from '../modules/category/category.routes';
 import { HealthRoutes } from '../modules/health/health.routes';
 import { ProductRoutes } from '../modules/product/product.routes';
+import { UploadRoutes } from '../modules/upload/upload.routes';
 
 const router = Router();
 
@@ -13,7 +14,7 @@ const moduleRoutes: { path: string; route: Router }[] = [
   { path: '/auth', route: AuthRoutes },
   { path: '/categories', route: CategoryRoutes },
   { path: '/products', route: ProductRoutes },
-  // { path: '/uploads', route: UploadRoutes },     // WEB-4 Integration
+  { path: '/uploads', route: UploadRoutes },
   // { path: '/cart', route: CartRoutes },          // WEB-6
 ];
 

@@ -58,12 +58,12 @@ export const router = createBrowserRouter([
           },
           {
             path: 'shop',
-            handle: title('Shop'),
+            handle: { title: 'Shop', dynamicTitle: true } satisfies RouteHandle,
             lazy: async () => ({ Component: (await import('@/pages/ShopPage')).ShopPage }),
           },
           {
             path: 'product/:slug',
-            handle: title('Product'),
+            handle: { title: 'Product', dynamicTitle: true } satisfies RouteHandle,
             lazy: async () => ({ Component: (await import('@/pages/ProductPage')).ProductPage }),
           },
 
