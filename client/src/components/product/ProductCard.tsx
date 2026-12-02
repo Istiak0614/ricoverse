@@ -1,12 +1,12 @@
 // client/src/components/product/ProductCard.tsx
 // Used in every product grid: home, shop, wishlist, "you might also like".
-// Wishlist and quick-add are connected in WEB-6 through the optional props.
+// The wishlist heart only appears when `onToggleWishlist` is passed (connected in WEB-6).
 import { Heart } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 import { formatPrice } from '@/lib/formatPrice';
-import { getDiscountPercent, isNewProduct, kindFromCategory } from '@/lib/product';
+import { getDiscountPercent, isNewProduct, kindFromCategory, toneFromId } from '@/lib/product';
 import type { ProductSummary } from '@/types/product';
 import { ProductImage } from './ProductImage';
 
@@ -31,6 +31,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const { title, slug, price, discountPrice, images, colors, material, category, createdAt } =
     product;
+  const soldOut = product.totalStock === 0;
   const href = `/product/${slug}`;
   const discount = getDiscountPercent(price, discountPrice);
   const onSale = discount > 0;
@@ -48,10 +49,13 @@ export function ProductCard({
           <ProductImage
             src={images[0]}
             alt=""
-            tone={product.tone}
+            tone={product.tone ?? toneFromId(product._id)}
             kind={kind}
             loading={priority ? 'eager' : 'lazy'}
-            className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className={cn(
+              'transition-transform duration-700 ease-out group-hover:scale-[1.03]',
+              soldOut && 'opacity-60',
+            )}
           />
           {images[1] && (
             <ProductImage
@@ -63,20 +67,25 @@ export function ProductCard({
         </Link>
 
         <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1">
-          {isNewProduct(createdAt) && <Badge>New</Badge>}
-          {onSale && <Badge tone="sale">-{discount}%</Badge>}
+          {soldOut && <Badge tone="neutral">Sold out</Badge>}
+          {!soldOut && isNewProduct(createdAt) && <Badge>New</Badge>}
+          {!soldOut && onSale && <Badge tone="sale">-{discount}%</Badge>}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onToggleWishlist?.(product._id)}
-          aria-pressed={isWishlisted}
-          aria-label={isWishlisted ? `Remove ${title} from wishlist` : `Save ${title} to wishlist`}
-          className="absolute top-2 right-2 z-10 grid size-9 place-items-center rounded-pill bg-paper/80 text-ink opacity-100 backdrop-blur transition-opacity hover:bg-paper data-[active=true]:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-          data-active={isWishlisted}
-        >
-          <Heart className={cn('size-4 stroke-[1.5]', isWishlisted && 'fill-ink')} />
-        </button>
+        {onToggleWishlist && (
+          <button
+            type="button"
+            onClick={() => onToggleWishlist(product._id)}
+            aria-pressed={isWishlisted}
+            aria-label={
+              isWishlisted ? `Remove ${title} from wishlist` : `Save ${title} to wishlist`
+            }
+            className="absolute top-2 right-2 z-10 grid size-9 place-items-center rounded-pill bg-paper/80 text-ink opacity-100 backdrop-blur transition-opacity hover:bg-paper data-[active=true]:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            data-active={isWishlisted}
+          >
+            <Heart className={cn('size-4 stroke-[1.5]', isWishlisted && 'fill-ink')} />
+          </button>
+        )}
       </div>
 
       <div className="flex items-start justify-between gap-3 bg-paper pt-3 pb-1">

@@ -1,154 +1,181 @@
 // client/src/mocks/products.ts
-// Mock catalogue for the home page until the Product API (WEB-4) exists.
-// To preview real photos: put files in client/public/images/products/
-// and list them in `images`, e.g. images: ['/images/products/linen-shirt-1.jpg'].
-import type { ProductSummary } from '@/types/product';
+// Mock catalogue shaped exactly like the Product API (docs/api-contract.md).
+// Frontend uses it to build pages without the server; Integration swaps it for React Query hooks.
+// To preview real photos: put files in client/public/images/products/ and list them in `images`.
+import type { Gender, Product, ProductSummary } from '@/types/product';
 
-const cat = (name: string) => ({ _id: name.toLowerCase(), name, slug: name.toLowerCase() });
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+const cat = (name: string, slug = name.toLowerCase()) => ({ _id: `cat-${slug}`, name, slug });
+
+interface MockInput {
+  id: string;
+  title: string;
+  price: number;
+  discountPrice?: number;
+  category: ReturnType<typeof cat>;
+  gender: Gender;
+  material: string;
+  colors: [string, string][];
+  daysAgo: number;
+  tone: ProductSummary['tone'];
+  rating?: [number, number];
+}
+
+const make = (m: MockInput): ProductSummary => ({
+  _id: m.id,
+  title: m.title,
+  slug: m.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+  price: m.price,
+  discountPrice: m.discountPrice ?? null,
+  finalPrice: m.discountPrice ?? m.price,
+  category: m.category,
+  gender: m.gender,
+  material: m.material,
+  tags: [],
+  images: [],
+  colors: m.colors.map(([name, hex]) => ({ name, hex })),
+  totalStock: 20,
+  ratingAvg: m.rating?.[0] ?? 4.6,
+  ratingCount: m.rating?.[1] ?? 24,
+  isFeatured: false,
+  createdAt: daysAgo(m.daysAgo),
+  tone: m.tone,
+});
 
 export const mockProducts: ProductSummary[] = [
-  {
-    _id: 'p1',
+  make({
+    id: 'p1',
     title: 'The Column Dress',
-    slug: 'the-column-dress',
     price: 6800,
-    images: [],
-    colors: [
-      { name: 'Ivory', hex: '#efe9dd' },
-      { name: 'Ink', hex: '#121110' },
-    ],
-    material: 'Organic cotton',
     category: cat('Dresses'),
-    createdAt: daysAgo(2),
-    tone: 'cream',
-  },
-  {
-    _id: 'p2',
-    title: 'Washed Linen Overshirt',
-    slug: 'washed-linen-overshirt',
-    price: 4250,
-    images: [],
+    gender: 'women',
+    material: 'Organic cotton',
     colors: [
-      { name: 'Sand', hex: '#d8c7ab' },
-      { name: 'Olive', hex: '#8f8c6e' },
+      ['Ivory', '#efe9dd'],
+      ['Ink', '#121110'],
     ],
-    material: 'Linen',
+    daysAgo: 1,
+    tone: 'cream',
+    rating: [4.8, 31],
+  }),
+  make({
+    id: 'p2',
+    title: 'Washed Linen Overshirt',
+    price: 4250,
     category: cat('Shirts'),
-    createdAt: daysAgo(4),
+    gender: 'men',
+    material: 'Linen',
+    colors: [
+      ['Sand', '#d8c7ab'],
+      ['Olive', '#8f8c6e'],
+    ],
+    daysAgo: 2,
     tone: 'sand',
-  },
-  {
-    _id: 'p3',
+  }),
+  make({
+    id: 'p3',
     title: 'Structured Tote',
-    slug: 'structured-tote',
     price: 9500,
     discountPrice: 7600,
-    images: [],
-    colors: [{ name: 'Tan', hex: '#a8764a' }],
-    material: 'Full-grain leather',
     category: cat('Bags'),
-    createdAt: daysAgo(30),
+    gender: 'unisex',
+    material: 'Full-grain leather',
+    colors: [['Tan', '#a8764a']],
+    daysAgo: 30,
     tone: 'clay',
-  },
-  {
-    _id: 'p4',
+  }),
+  make({
+    id: 'p4',
     title: 'Tailored Wide Trouser',
-    slug: 'tailored-wide-trouser',
     price: 3900,
-    images: [],
-    colors: [
-      { name: 'Stone', hex: '#bdb5a9' },
-      { name: 'Ink', hex: '#121110' },
-    ],
-    material: 'Cotton twill',
     category: cat('Trousers'),
-    createdAt: daysAgo(5),
-    tone: 'stone',
-  },
-  {
-    _id: 'p5',
-    title: 'Embroidered Panjabi',
-    slug: 'embroidered-panjabi',
-    price: 5200,
-    images: [],
+    gender: 'women',
+    material: 'Cotton twill',
     colors: [
-      { name: 'Ivory', hex: '#efe9dd' },
-      { name: 'Olive', hex: '#8f8c6e' },
+      ['Stone', '#bdb5a9'],
+      ['Ink', '#121110'],
     ],
-    material: 'Cotton silk',
+    daysAgo: 4,
+    tone: 'stone',
+  }),
+  make({
+    id: 'p5',
+    title: 'Embroidered Panjabi',
+    price: 5200,
     category: cat('Panjabi'),
-    createdAt: daysAgo(1),
+    gender: 'men',
+    material: 'Cotton silk',
+    colors: [
+      ['Ivory', '#efe9dd'],
+      ['Olive', '#8f8c6e'],
+    ],
+    daysAgo: 3,
     tone: 'taupe',
-  },
-  {
-    _id: 'p6',
+    rating: [4.9, 76],
+  }),
+  make({
+    id: 'p6',
     title: 'Leather Penny Loafer',
-    slug: 'leather-penny-loafer',
     price: 7400,
-    images: [],
-    colors: [{ name: 'Chestnut', hex: '#7a4a2a' }],
-    material: 'Calf leather',
     category: cat('Shoes'),
-    createdAt: daysAgo(40),
+    gender: 'men',
+    material: 'Calf leather',
+    colors: [['Chestnut', '#7a4a2a']],
+    daysAgo: 40,
     tone: 'clay',
-  },
-  {
-    _id: 'p7',
+  }),
+  make({
+    id: 'p7',
     title: 'Cotton Three-piece',
-    slug: 'cotton-three-piece',
     price: 4800,
     discountPrice: 3850,
-    images: [],
-    colors: [
-      { name: 'Blush', hex: '#e8c7bf' },
-      { name: 'Sage', hex: '#a9ae93' },
-    ],
+    category: cat('Kurtis & Three-piece', 'kurtis'),
+    gender: 'women',
     material: 'Lawn cotton',
-    category: cat('Kurtis'),
-    createdAt: daysAgo(20),
-    tone: 'olive',
-  },
-  {
-    _id: 'p8',
-    title: 'Belted Trench Coat',
-    slug: 'belted-trench-coat',
-    price: 12500,
-    images: [],
-    colors: [{ name: 'Camel', hex: '#b89567' }],
-    material: 'Water-repellent cotton',
-    category: cat('Outerwear'),
-    createdAt: daysAgo(60),
-    tone: 'sand',
-  },
-  {
-    _id: 'p9',
-    title: 'Fine-knit Polo',
-    slug: 'fine-knit-polo',
-    price: 2900,
-    images: [],
     colors: [
-      { name: 'Cream', hex: '#efe6d6' },
-      { name: 'Navy', hex: '#26324a' },
-      { name: 'Ink', hex: '#121110' },
+      ['Blush', '#e8c7bf'],
+      ['Sage', '#a9ae93'],
     ],
+    daysAgo: 20,
+    tone: 'olive',
+  }),
+  make({
+    id: 'p8',
+    title: 'Belted Trench Coat',
+    price: 12500,
+    category: cat('Outerwear'),
+    gender: 'women',
+    material: 'Water-repellent cotton',
+    colors: [['Camel', '#b89567']],
+    daysAgo: 60,
+    tone: 'sand',
+  }),
+  make({
+    id: 'p9',
+    title: 'Fine-knit Polo',
+    price: 2900,
+    category: cat('T-shirts & Polos', 'tshirts'),
+    gender: 'men',
     material: 'Merino blend',
-    category: cat('T-shirts & Polos'),
-    createdAt: daysAgo(12),
+    colors: [
+      ['Cream', '#efe6d6'],
+      ['Navy', '#26324a'],
+      ['Ink', '#121110'],
+    ],
+    daysAgo: 12,
     tone: 'cream',
-  },
-  {
-    _id: 'p10',
+  }),
+  make({
+    id: 'p10',
     title: 'Minimal Leather Watch',
-    slug: 'minimal-leather-watch',
     price: 8900,
-    images: [],
-    colors: [{ name: 'Black', hex: '#121110' }],
-    material: 'Steel & leather',
     category: cat('Watches'),
-    createdAt: daysAgo(15),
+    gender: 'unisex',
+    material: 'Steel & leather',
+    colors: [['Black', '#121110']],
+    daysAgo: 15,
     tone: 'stone',
-  },
+  }),
 ];
 
 /** The 5 newest products (the first one gets the large slot) */
@@ -156,6 +183,32 @@ export const weeklyEdit = [...mockProducts]
   .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   .slice(0, 5);
 export const bestSellers = [...mockProducts].reverse().slice(0, 8);
+
+/** A full product (detail page) built from a mock summary, with sizes and stock */
+export const getMockProduct = (slug: string): Product | undefined => {
+  const summary = mockProducts.find((p) => p.slug === slug);
+  if (!summary) return undefined;
+  const sizes = ['Bags', 'Watches'].includes(summary.category.name)
+    ? ['One size']
+    : summary.category.name === 'Shoes'
+      ? ['39', '40', '41', '42', '43']
+      : ['XS', 'S', 'M', 'L', 'XL'];
+  const stockPattern = [0, 3, 8, 12, 2];
+  return {
+    ...summary,
+    description:
+      'Cut from natural fibres and finished by hand in our Dhaka studio. A relaxed, easy shape that works from morning to evening — designed to be worn for years, not seasons.',
+    tags: [],
+    variants: summary.colors.flatMap((color, ci) =>
+      sizes.map((size, si) => ({
+        sku: `${summary.slug}-${color.name}-${size}`.toUpperCase(),
+        size,
+        color: color.name,
+        stock: stockPattern[(si + ci) % stockPattern.length],
+      })),
+    ),
+  };
+};
 
 export const homeCategories = [
   { name: 'Women', href: '/shop?gender=women', count: 160, tone: 'clay', icon: 'dress' },
