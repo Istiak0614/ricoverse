@@ -224,3 +224,20 @@ Create body:
 ```
 
 Validation: `discountPrice` < `price`; every variant colour must be in `colors`; no duplicate size + colour; at most 8 images; prices are whole numbers.
+
+## Uploads (WEB-4)
+
+### POST /uploads/images — admin
+
+`multipart/form-data` with up to **8** files in the field **`images`** (JPG, PNG, WebP or AVIF, max **5 MB** each).
+Optional `?folder=categories` (default `products`).
+
+Response `201`:
+
+```json
+{ "data": [{ "url": "https://res.cloudinary.com/<cloud>/image/upload/f_auto,q_auto/v1/ricoverse/products/abc.jpg",
+             "publicId": "ricoverse/products/abc", "width": 1600, "height": 2000, "bytes": 182344 }] }
+```
+
+Put the `url`s into a product's `images` array (POST/PATCH `/products`).
+Errors: `400` wrong type, too big, too many or wrong field; `401`/`403`; `503` if the server has no `CLOUDINARY_*` keys.
