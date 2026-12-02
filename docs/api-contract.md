@@ -116,3 +116,111 @@ router.get('/orders/my', auth(), OrderController.getMyOrders);              // a
 router.post('/products', auth(USER_ROLE.admin), ProductController.create);  // admin only
 // req.user = { userId, role, iat, exp }
 ```
+
+---
+
+## Categories (WEB-4)
+
+Categories are one level deep: a top-level category (`clothing`, `accessories`) and its sub-categories (`bags`, `shoes`...).
+
+```json
+{ "_id": "674...", "name": "Bags", "slug": "bags", "description": null, "image": null,
+  "parent": { "_id": "674...", "name": "Accessories", "slug": "accessories" },
+  "sortOrder": 0, "isActive": true }
+```
+
+| Method | Path | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/categories` | public | All active categories, sorted |
+| GET | `/categories/:slug` | public | One category + `children` |
+| POST | `/categories` | admin | `{ name, description?, image?, parent?, sortOrder? }` → slug generated from name |
+| PATCH | `/categories/:id` | admin | Any of the above. The slug never changes |
+| DELETE | `/categories/:id` | admin | `409` if it still has products or sub-categories |
+
+## Products (WEB-4)
+
+`Product` (detail response). List responses leave out `description` and `variants`:
+
+```json
+{
+  "_id": "674...",
+  "title": "Structured Tote",
+  "slug": "structured-tote",
+  "description": "A structured leather tote...",
+  "price": 9500,
+  "discountPrice": 7600,
+  "finalPrice": 7600,
+  "category": { "_id": "674...", "name": "Bags", "slug": "bags" },
+  "gender": "unisex",
+  "material": "Full-grain leather",
+  "tags": ["work"],
+  "images": ["https://res.cloudinary.com/.../tote-1.jpg"],
+  "colors": [{ "name": "Tan", "hex": "#a8764a" }],
+  "variants": [{ "sku": "STRUCTURED-TOTE-TAN-ONE-SIZE", "size": "One size", "color": "Tan", "stock": 5 }],
+  "totalStock": 5,
+  "ratingAvg": 4.8,
+  "ratingCount": 40,
+  "soldCount": 64,
+  "isFeatured": true,
+  "isActive": true,
+  "createdAt": "2026-11-01T10:00:00.000Z",
+  "updatedAt": "2026-11-01T10:00:00.000Z"
+}
+```
+
+- All prices are **whole taka** (integers). `finalPrice` = `discountPrice ?? price`, calculated by the server.
+- `totalStock`, `finalPrice`, `soldCount`, `ratingAvg`, `ratingCount` are **read-only** (calculated or updated by orders and reviews).
+
+### GET /products — public
+
+Query string (all optional, combine freely):
+
+| Param | Example | Meaning |
+| --- | --- | --- |
+| `search` | `linen` | Title, tags or material contains (case-insensitive) |
+| `category` | `accessories` | Category slug; a parent includes its sub-categories |
+| `gender` | `men` | `women`, `men`, `kids`, `unisex` (unisex items appear for every gender) |
+| `minPrice` / `maxPrice` | `2000` / `5000` | On `finalPrice` |
+| `size` | `M` | Has a variant in this size |
+| `color` | `ivory` | Has this colour (case-insensitive) |
+| `tag` | `eid` | Has this tag |
+| `sale` | `true` | Discounted only |
+| `inStock` | `true` | `totalStock > 0` |
+| `featured` | `true` | Featured only |
+| `sort` | `price_asc` | `newest` (default), `price_asc`, `price_desc`, `popular`, `rating` |
+| `page` / `limit` | `2` / `12` | Pagination; `limit` max 48, default 12 |
+
+Response `200`: `{ "data": [Product, ...], "meta": { "page": 1, "limit": 12, "total": 24, "totalPage": 2 } }`
+
+Errors: `400` for an invalid value (e.g. `sort=foo`, `limit=1000`).
+
+### Other product endpoints
+
+| Method | Path | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/products/:slug` | public | Full product. `404` if missing or deleted |
+| GET | `/products/:slug/related` | public | Up to 4 from the same category, best sellers first |
+| POST | `/products` | admin | Body below → slug and missing SKUs generated |
+| PATCH | `/products/:id` | admin | Any field from the body below. The slug never changes |
+| DELETE | `/products/:id` | admin | Soft delete (`isActive: false`): hidden from the shop, kept for old orders |
+
+Create body:
+
+```json
+{
+  "title": "Washed Linen Overshirt",
+  "description": "Garment-washed linen...",
+  "price": 4250,
+  "discountPrice": null,
+  "category": "<category _id>",
+  "gender": "men",
+  "material": "Linen",
+  "tags": ["linen"],
+  "images": [],
+  "colors": [{ "name": "Sand", "hex": "#d8c7ab" }],
+  "variants": [{ "size": "M", "color": "Sand", "stock": 10 }],
+  "isFeatured": false
+}
+```
+
+Validation: `discountPrice` < `price`; every variant colour must be in `colors`; no duplicate size + colour; at most 8 images; prices are whole numbers.
