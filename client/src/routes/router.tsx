@@ -59,11 +59,12 @@ export const router = createBrowserRouter([
           {
             path: 'shop',
             handle: title('Shop'),
-            element: (
-              <div className="container-site py-16">
-                <ComingSoon title="Shop" module="WEB-4 (Product Catalog)" />
-              </div>
-            ),
+            lazy: async () => ({ Component: (await import('@/pages/ShopPage')).ShopPage }),
+          },
+          {
+            path: 'product/:slug',
+            handle: title('Product'),
+            lazy: async () => ({ Component: (await import('@/pages/ProductPage')).ProductPage }),
           },
 
           // Any signed-in user (customer or admin)
