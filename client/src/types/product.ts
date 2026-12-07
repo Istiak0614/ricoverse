@@ -82,3 +82,20 @@ export interface ProductListParams {
   page?: number;
   limit?: number;
 }
+
+/** GET /products/filters — options for the filter sidebar, with product counts */
+export interface FilterOptions {
+  categories: { _id: string; name: string; slug: string; count: number }[];
+  sizes: { value: string; count: number }[];
+  colors: { name: string; hex: string; count: number }[];
+  price: { min: number; max: number };
+}
+
+/** GET /products/suggestions?q= */
+export interface SearchSuggestions {
+  products: Pick<
+    ProductSummary,
+    '_id' | 'title' | 'slug' | 'price' | 'discountPrice' | 'finalPrice' | 'images' | 'category'
+  >[];
+  categories: CategoryRef[];
+}

@@ -2,7 +2,13 @@
 // Mock catalogue shaped exactly like the Product API (docs/api-contract.md).
 // Frontend uses it to build pages without the server; Integration swaps it for React Query hooks.
 // To preview real photos: put files in client/public/images/products/ and list them in `images`.
-import type { Gender, Product, ProductSummary } from '@/types/product';
+import type {
+  FilterOptions,
+  Gender,
+  Product,
+  ProductSummary,
+  SearchSuggestions,
+} from '@/types/product';
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 const cat = (name: string, slug = name.toLowerCase()) => ({ _id: `cat-${slug}`, name, slug });
@@ -218,3 +224,39 @@ export const homeCategories = [
   { name: 'Shoes', href: '/shop?category=shoes', count: 80, tone: 'olive', icon: 'shoe' },
   { name: 'Watches', href: '/shop?category=watches', count: 30, tone: 'cream', icon: 'watch' },
 ] as const;
+
+/** Mock of GET /products/filters (shape from docs/api-contract.md) */
+export const mockFilterOptions: FilterOptions = {
+  categories: [
+    { _id: 'cat-dresses', name: 'Dresses', slug: 'dresses', count: 2 },
+    { _id: 'cat-shirts', name: 'Shirts', slug: 'shirts', count: 3 },
+    { _id: 'cat-bags', name: 'Bags', slug: 'bags', count: 2 },
+    { _id: 'cat-shoes', name: 'Shoes', slug: 'shoes', count: 2 },
+    { _id: 'cat-panjabi', name: 'Panjabi', slug: 'panjabi', count: 2 },
+  ],
+  sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '40', '41', '42', 'One size'].map((value, i) => ({
+    value,
+    count: [7, 13, 13, 13, 13, 6, 2, 2, 2, 6][i],
+  })),
+  colors: [
+    { name: 'Ivory', hex: '#efe9dd', count: 5 },
+    { name: 'Ink', hex: '#121110', count: 5 },
+    { name: 'Tan', hex: '#a8764a', count: 4 },
+    { name: 'Olive', hex: '#8f8c6e', count: 4 },
+    { name: 'Sand', hex: '#d8c7ab', count: 3 },
+    { name: 'Navy', hex: '#26324a', count: 2 },
+  ],
+  price: { min: 1440, max: 12500 },
+};
+
+/** Mock of GET /products/suggestions?q= — filters the mock catalogue by title */
+export const getMockSuggestions = (query: string): SearchSuggestions | undefined => {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return undefined;
+  return {
+    products: mockProducts.filter((p) => p.title.toLowerCase().includes(q)).slice(0, 6),
+    categories: mockFilterOptions.categories
+      .filter((c) => c.name.toLowerCase().includes(q))
+      .slice(0, 4),
+  };
+};
