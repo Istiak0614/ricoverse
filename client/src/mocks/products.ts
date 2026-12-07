@@ -216,15 +216,6 @@ export const getMockProduct = (slug: string): Product | undefined => {
   };
 };
 
-export const homeCategories = [
-  { name: 'Women', href: '/shop?gender=women', count: 160, tone: 'clay', icon: 'dress' },
-  { name: 'Men', href: '/shop?gender=men', count: 120, tone: 'stone', icon: 'shirt' },
-  { name: 'Panjabi', href: '/shop?category=panjabi', count: 45, tone: 'taupe', icon: 'shirt' },
-  { name: 'Bags', href: '/shop?category=bags', count: 60, tone: 'sand', icon: 'bag' },
-  { name: 'Shoes', href: '/shop?category=shoes', count: 80, tone: 'olive', icon: 'shoe' },
-  { name: 'Watches', href: '/shop?category=watches', count: 30, tone: 'cream', icon: 'watch' },
-] as const;
-
 /** Mock of GET /products/filters (shape from docs/api-contract.md) */
 export const mockFilterOptions: FilterOptions = {
   categories: [

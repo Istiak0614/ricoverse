@@ -1,23 +1,31 @@
 // client/src/pages/ShopPage.tsx
-// Shop: filters/sort/page live in the URL (useShopParams), products come from the API (useProducts).
+// Shop: filters/sort/page live in the URL (useShopParams); products and the sidebar's
+// options come from the API (useProducts, useFilterOptions).
 import { RotateCcw } from 'lucide-react';
 import { useEffect } from 'react';
 import { getErrorMessage } from '@/api/axios';
+import { ActiveFilters } from '@/components/shop/ActiveFilters';
+import { FilterPanel } from '@/components/shop/FilterPanel';
 import { ShopView } from '@/components/shop/ShopView';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { useCategories, useProducts } from '@/hooks/useProducts';
+import { useCategories, useFilterOptions, useProducts } from '@/hooks/useProducts';
 import { useShopParams } from '@/hooks/useShopParams';
+import { withSelectedOptions } from '@/lib/filterOptions';
 import { getShopHeading } from '@/lib/shopTitle';
 
 export function ShopPage() {
-  const { params, hasFilters, setSort, setPage, clearFilters } = useShopParams();
+  const shop = useShopParams();
+  const { params, selected } = shop;
   const products = useProducts(params);
+  const filterOptions = useFilterOptions(params);
   const categories = useCategories();
   const { title, eyebrow } = getShopHeading(params, categories.data);
+  const options = withSelectedOptions(filterOptions.data, selected);
 
   // A page number past the end (e.g. after filters changed) → go back to the last real page
   const totalPage = products.data?.meta.totalPage;
+  const { setPage } = shop;
   useEffect(() => {
     if (totalPage && (params.page ?? 1) > totalPage) setPage(totalPage);
   }, [totalPage, params.page, setPage]);
@@ -33,14 +41,35 @@ export function ShopPage() {
         isLoading={products.isPending}
         isRefreshing={products.isPlaceholderData}
         sort={params.sort ?? 'newest'}
-        onSortChange={setSort}
+        onSortChange={shop.setSort}
         onPageChange={(page) => {
           setPage(page);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        filters={
+          <FilterPanel
+            options={options}
+            isLoading={filterOptions.isPending}
+            selected={selected}
+            onToggle={shop.toggleList}
+            onToggleFlag={shop.toggleFlag}
+            onPriceChange={shop.setPrice}
+          />
+        }
+        activeFilters={
+          <ActiveFilters
+            selected={selected}
+            options={options}
+            onRemove={shop.toggleList}
+            onRemoveFlag={shop.toggleFlag}
+            onRemovePrice={() => shop.setPrice({})}
+            onClearAll={shop.clearSidebarFilters}
+          />
+        }
+        activeFilterCount={shop.activeFilterCount}
         emptyAction={
-          hasFilters ? (
-            <Button variant="outline" onClick={clearFilters}>
+          shop.hasFilters ? (
+            <Button variant="outline" onClick={shop.clearFilters}>
               Clear filters
             </Button>
           ) : undefined

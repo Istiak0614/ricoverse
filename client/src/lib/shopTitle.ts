@@ -1,5 +1,6 @@
 // client/src/lib/shopTitle.ts
 // Turns the Shop filters into a heading: ?gender=men&category=shirts → "Men's Shirts"
+// Two categories read "Bags & Shoes"; three or more are left out of the heading.
 import type { Category, ProductListParams } from '@/types/product';
 
 const GENDER_LABEL = { women: "Women's", men: "Men's", kids: "Kids'", unisex: 'Unisex' } as const;
@@ -16,9 +17,11 @@ export const getShopHeading = (params: ProductListParams, categories: Category[]
     return { title: `"${params.search}"`, eyebrow: 'Search results' };
   }
 
-  const category = categories.find((c) => c.slug === params.category);
-  const categoryName =
-    category?.name ?? (params.category ? params.category.replace(/-/g, ' ') : '');
+  const names = (params.category ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((slug) => categories.find((c) => c.slug === slug)?.name ?? slug.replace(/-/g, ' '));
+  const categoryName = names.length <= 2 ? names.join(' & ') : '';
 
   let title: string;
   if (params.tag && TAG_LABEL[params.tag]) title = TAG_LABEL[params.tag];

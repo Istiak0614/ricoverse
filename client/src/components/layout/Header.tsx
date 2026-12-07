@@ -8,8 +8,8 @@ import { Link } from 'react-router';
 import { HeaderAccount } from '@/components/auth/HeaderAccount';
 import { Logo } from '@/components/Logo';
 import { IconButton } from '@/components/ui/IconButton';
+import { useSearchSuggestions } from '@/hooks/useProducts';
 import { cn } from '@/lib/cn';
-import { getMockSuggestions } from '@/mocks/products';
 import { BagDrawer } from './BagDrawer';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
@@ -28,8 +28,8 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
   const [bagOpen, setBagOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  // FRONTEND VERSION: mock suggestions. Integration swaps this line for useSearchSuggestions().
-  const suggestions = getMockSuggestions(searchQuery);
+  // Live suggestions from the API (debounced inside the hook)
+  const suggestions = useSearchSuggestions(searchQuery);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -108,7 +108,8 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
         onClose={() => setSearchOpen(false)}
         query={searchQuery}
         onQueryChange={setSearchQuery}
-        suggestions={suggestions}
+        suggestions={suggestions.data}
+        isLoadingSuggestions={suggestions.isLoading}
       />
       <BagDrawer open={bagOpen} onClose={() => setBagOpen(false)} />
     </header>

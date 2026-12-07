@@ -19,8 +19,10 @@ export default function App() {
         position="top-center"
         toastOptions={{
           classNames: {
-            toast: 'rounded-none! border-line! font-sans! shadow-card!',
+            toast: 'rounded-none! border-line! bg-paper! font-sans! shadow-card!',
             title: 'text-ink!',
+            // sonner's default grey description is too faint (WCAG contrast)
+            description: 'text-ink-soft!',
           },
         }}
       />
