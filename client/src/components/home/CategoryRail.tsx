@@ -2,7 +2,7 @@
 // Round category tiles. Scrolls sideways on phones, 6 across on desktop.
 import { Link } from 'react-router';
 import { ProductImage } from '@/components/product/ProductImage';
-import { homeCategories } from '@/mocks/products';
+import { homeCategories } from '@/lib/navigation';
 
 export function CategoryRail() {
   return (
