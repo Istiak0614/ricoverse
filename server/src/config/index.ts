@@ -28,6 +28,12 @@ const envSchema = z.object({
   ADMIN_NAME: z.string().default('RICOVERSE Admin'),
   ADMIN_EMAIL: z.email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
+
+  // Image uploads (WEB-4). Optional: without them, uploads answer 503 and everything else works.
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  CLOUDINARY_FOLDER: z.string().default('ricoverse'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -59,5 +65,14 @@ export const config = {
     name: env.ADMIN_NAME,
     email: env.ADMIN_EMAIL,
     password: env.ADMIN_PASSWORD,
+  },
+  cloudinary: {
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    apiKey: env.CLOUDINARY_API_KEY,
+    apiSecret: env.CLOUDINARY_API_SECRET,
+    folder: env.CLOUDINARY_FOLDER,
+    isConfigured: Boolean(
+      env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
+    ),
   },
 } as const;

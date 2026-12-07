@@ -4,6 +4,7 @@
 import type { ErrorRequestHandler } from 'express';
 import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
 import mongoose from 'mongoose';
+import { MulterError } from 'multer';
 import { ZodError } from 'zod';
 import { config } from '../config';
 import { AppError } from '../utils/AppError';
@@ -66,7 +67,18 @@ const normalizeError = (err: unknown): NormalizedError => {
     };
   }
 
-  // 5. Bad or expired JWT (access or refresh token)
+  // 5. File upload problems (too big, too many files, wrong field name)
+  if (err instanceof MulterError) {
+    const messages: Partial<Record<MulterError['code'], string>> = {
+      LIMIT_FILE_SIZE: 'Each image must be 5 MB or smaller',
+      LIMIT_FILE_COUNT: 'Upload at most 8 images at a time',
+      LIMIT_UNEXPECTED_FILE: 'Send the files in the "images" field (max 8)',
+    };
+    const message = messages[err.code] ?? err.message;
+    return { statusCode: 400, message, errorSources: [{ path: err.field ?? 'images', message }] };
+  }
+
+  // 5b. Bad or expired JWT (access or refresh token)
   if (err instanceof TokenExpiredError) {
     return {
       statusCode: 401,

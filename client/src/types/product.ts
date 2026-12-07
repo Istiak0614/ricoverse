@@ -1,8 +1,9 @@
 // client/src/types/product.ts
-// PROPOSED shape for the Product API (WEB-4). Backend: please match these field names
-// in product.interface.ts and docs/api-contract.md, or tell Frontend what changed.
+// Mirrors the Product API in docs/api-contract.md (WEB-4).
 
 export type Gender = 'women' | 'men' | 'kids' | 'unisex';
+
+export type ProductSort = 'newest' | 'popular' | 'price_asc' | 'price_desc' | 'rating';
 
 export interface ProductColor {
   name: string; // "Ink"
@@ -11,7 +12,7 @@ export interface ProductColor {
 
 export interface ProductVariant {
   sku: string;
-  size: string; // "M", "38"
+  size: string; // "M", "38", "One size"
   color: string; // matches ProductColor.name
   stock: number;
 }
@@ -30,7 +31,9 @@ export interface Product {
   /** Whole taka */
   price: number;
   /** Sale price in whole taka, if discounted */
-  discountPrice?: number;
+  discountPrice?: number | null;
+  /** discountPrice ?? price (calculated by the server) */
+  finalPrice: number;
   category: CategoryRef;
   gender: Gender;
   material?: string;
@@ -39,26 +42,43 @@ export interface Product {
   images: string[];
   colors: ProductColor[];
   variants: ProductVariant[];
+  totalStock: number;
   ratingAvg: number;
   ratingCount: number;
   isFeatured: boolean;
   createdAt: string;
 }
 
-/** The fields a product card needs (lists, grids, carousels) */
-export type ProductSummary = Pick<
-  Product,
-  | '_id'
-  | 'title'
-  | 'slug'
-  | 'price'
-  | 'discountPrice'
-  | 'images'
-  | 'colors'
-  | 'material'
-  | 'category'
-  | 'createdAt'
-> & {
+/** List responses leave out description and variants */
+export type ProductSummary = Omit<Product, 'description' | 'variants'> & {
   /** Placeholder colour while there is no photo (mock data only) */
   tone?: 'clay' | 'stone' | 'olive' | 'sand' | 'taupe' | 'cream';
 };
+
+export interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  image?: string | null;
+  parent?: CategoryRef | null;
+  sortOrder: number;
+}
+
+/** Query string accepted by GET /products */
+export interface ProductListParams {
+  search?: string;
+  category?: string;
+  gender?: Gender;
+  minPrice?: number;
+  maxPrice?: number;
+  size?: string;
+  color?: string;
+  tag?: string;
+  sale?: boolean;
+  inStock?: boolean;
+  featured?: boolean;
+  sort?: ProductSort;
+  page?: number;
+  limit?: number;
+}

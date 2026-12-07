@@ -58,12 +58,13 @@ export const router = createBrowserRouter([
           },
           {
             path: 'shop',
-            handle: title('Shop'),
-            element: (
-              <div className="container-site py-16">
-                <ComingSoon title="Shop" module="WEB-4 (Product Catalog)" />
-              </div>
-            ),
+            handle: { title: 'Shop', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/ShopPage')).ShopPage }),
+          },
+          {
+            path: 'product/:slug',
+            handle: { title: 'Product', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/ProductPage')).ProductPage }),
           },
 
           // Any signed-in user (customer or admin)
