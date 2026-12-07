@@ -73,15 +73,30 @@ const update = z.object({
   body: productFields.partial().superRefine(checkProduct),
 });
 
+/** "S,M, L" → ['S', 'M', 'L'] (query strings can carry several values separated by commas) */
+const csv = (maxLength: number) =>
+  z
+    .string()
+    .transform((value) =>
+      value
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().max(maxLength)).max(20, 'Too many values'));
+
 /** GET /products query string. Unknown keys are ignored. */
 const listQuery = z.object({
   search: z.string().trim().max(100).optional(),
-  category: z.string().trim().toLowerCase().max(80).optional(), // category slug
+  // Category slugs, comma-separated: category=bags,shoes
+  category: csv(80)
+    .transform((list) => list.map((slug) => slug.toLowerCase()))
+    .optional(),
   gender: z.enum(GENDERS).optional(),
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
-  size: z.string().trim().max(10).optional(),
-  color: z.string().trim().max(30).optional(),
+  size: csv(10).optional(), // size=S,M
+  color: csv(30).optional(), // color=ivory,ink
   tag: z.string().trim().toLowerCase().max(30).optional(),
   sale: queryBoolean.optional(),
   inStock: queryBoolean.optional(),
@@ -91,7 +106,12 @@ const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(48).optional(),
 });
 
-export const ProductValidation = { create, update, listQuery };
+/** GET /products/suggestions?q=lin */
+const suggestionsQuery = z.object({
+  q: z.string().trim().min(2, 'Type at least 2 characters').max(100),
+});
+
+export const ProductValidation = { create, update, listQuery, suggestionsQuery };
 export type CreateProductInput = z.infer<typeof create>['body'];
 export type UpdateProductInput = z.infer<typeof update>['body'];
 export type ProductListQuery = z.infer<typeof listQuery>;

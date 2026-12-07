@@ -11,6 +11,18 @@ const getProducts = catchAsync(async (req, res) => {
   sendResponse(res, { statusCode: 200, message: 'Products fetched', data, meta });
 });
 
+const getFilterOptions = catchAsync(async (req, res) => {
+  const query = ProductValidation.listQuery.parse(req.query);
+  const data = await ProductService.getFilterOptions(query);
+  sendResponse(res, { statusCode: 200, message: 'Filter options fetched', data });
+});
+
+const getSuggestions = catchAsync(async (req, res) => {
+  const { q } = ProductValidation.suggestionsQuery.parse(req.query);
+  const data = await ProductService.getSuggestions(q);
+  sendResponse(res, { statusCode: 200, message: 'Suggestions fetched', data });
+});
+
 const getBySlug = catchAsync(async (req, res) => {
   const data = await ProductService.getBySlug(String(req.params.slug));
   sendResponse(res, { statusCode: 200, message: 'Product fetched', data });
@@ -36,4 +48,13 @@ const remove = catchAsync(async (req, res) => {
   sendResponse(res, { statusCode: 200, message: 'Product removed from the shop', data: null });
 });
 
-export const ProductController = { getProducts, getBySlug, getRelated, create, update, remove };
+export const ProductController = {
+  getProducts,
+  getFilterOptions,
+  getSuggestions,
+  getBySlug,
+  getRelated,
+  create,
+  update,
+  remove,
+};

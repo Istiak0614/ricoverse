@@ -10,6 +10,9 @@ const router = Router();
 
 // Public
 router.get('/', ProductController.getProducts);
+// These two must come before '/:slug', or "filters" would be read as a product slug
+router.get('/filters', ProductController.getFilterOptions);
+router.get('/suggestions', ProductController.getSuggestions);
 router.get('/:slug', ProductController.getBySlug);
 router.get('/:slug/related', ProductController.getRelated);
 

@@ -178,11 +178,11 @@ Query string (all optional, combine freely):
 | Param | Example | Meaning |
 | --- | --- | --- |
 | `search` | `linen` | Title, tags or material contains (case-insensitive) |
-| `category` | `accessories` | Category slug; a parent includes its sub-categories |
+| `category` | `accessories` or `bags,shoes` | Category slug(s); a parent includes its sub-categories |
 | `gender` | `men` | `women`, `men`, `kids`, `unisex` (unisex items appear for every gender) |
 | `minPrice` / `maxPrice` | `2000` / `5000` | On `finalPrice` |
-| `size` | `M` | Has a variant in this size |
-| `color` | `ivory` | Has this colour (case-insensitive) |
+| `size` | `M` or `S,M` | Has a variant in any of these sizes |
+| `color` | `ivory` or `ivory,ink` | Has any of these colours (case-insensitive) |
 | `tag` | `eid` | Has this tag |
 | `sale` | `true` | Discounted only |
 | `inStock` | `true` | `totalStock > 0` |
@@ -224,3 +224,59 @@ Create body:
 ```
 
 Validation: `discountPrice` < `price`; every variant colour must be in `colors`; no duplicate size + colour; at most 8 images; prices are whole numbers.
+
+## Uploads (WEB-4)
+
+### POST /uploads/images — admin
+
+`multipart/form-data` with up to **8** files in the field **`images`** (JPG, PNG, WebP or AVIF, max **5 MB** each).
+Optional `?folder=categories` (default `products`).
+
+Response `201`:
+
+```json
+{ "data": [{ "url": "https://res.cloudinary.com/<cloud>/image/upload/f_auto,q_auto/v1/ricoverse/products/abc.jpg",
+             "publicId": "ricoverse/products/abc", "width": 1600, "height": 2000, "bytes": 182344 }] }
+```
+
+Put the `url`s into a product's `images` array (POST/PATCH `/products`).
+Errors: `400` wrong type, too big, too many or wrong field; `401`/`403`; `503` if the server has no `CLOUDINARY_*` keys.
+
+## Filters & search (WEB-5)
+
+Lists accept several values separated by commas: `category=bags,shoes`, `size=S,M`, `color=ivory,ink`. Several values mean **any of** them. Max 20 values each.
+
+### GET /products/filters — public
+
+Takes the **same query string as `GET /products`** and returns the options for the filter sidebar, each with how many products it would show.
+Each group ignores its own filter. With `size=M` selected you still get counts for S, L and so on, so the shopper can add them.
+
+```json
+{
+  "data": {
+    "categories": [{ "_id": "674...", "name": "Shirts", "slug": "shirts", "count": 3 }],
+    "sizes": [{ "value": "S", "count": 13 }, { "value": "M", "count": 13 }],
+    "colors": [{ "name": "Ivory", "hex": "#efe9dd", "count": 5 }],
+    "price": { "min": 1440, "max": 12500 }
+  }
+}
+```
+
+Sizes come sorted the way shoppers expect: `XS S M L XL XXL`, then shoe sizes, then kids ages, with `One size` last.
+
+### GET /products/suggestions?q=lin — public
+
+For the live search box. `q` must be 2–100 characters.
+
+```json
+{
+  "data": {
+    "products": [{ "_id": "674...", "title": "Washed Linen Overshirt", "slug": "washed-linen-overshirt",
+                   "price": 4250, "discountPrice": null, "finalPrice": 4250, "images": [],
+                   "category": { "_id": "674...", "name": "Shirts", "slug": "shirts" } }],
+    "categories": [{ "_id": "674...", "name": "Bags", "slug": "bags" }]
+  }
+}
+```
+
+Up to 6 products (best sellers first) and 4 categories.

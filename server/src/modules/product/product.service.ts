@@ -1,10 +1,16 @@
 // server/src/modules/product/product.service.ts
 import { AppError } from '../../utils/AppError';
+import type { Types } from 'mongoose';
 import { escapeRegex, QueryBuilder } from '../../utils/QueryBuilder';
 import { slugify, uniqueSlug } from '../../utils/slugify';
 import { Category } from '../category/category.model';
-import { CategoryService } from '../category/category.service';
-import { PRODUCT_LIST_PROJECTION, PRODUCT_SEARCH_FIELDS, PRODUCT_SORTS } from './product.constant';
+import {
+  compareSizes,
+  PRODUCT_LIST_PROJECTION,
+  PRODUCT_SEARCH_FIELDS,
+  PRODUCT_SORTS,
+} from './product.constant';
+import { buildProductFilter } from './product.filter';
 import type { IProductVariant } from './product.interface';
 import { Product } from './product.model';
 import type {
@@ -29,40 +35,106 @@ const assertCategoryExists = async (categoryId: string) => {
 };
 
 const getProducts = async (q: ProductListQuery) => {
-  const builder = new QueryBuilder(Product, { page: q.page, limit: q.limit }).where({
-    isActive: true,
-  });
-
-  if (q.category) {
-    const ids = await CategoryService.getIdsWithChildren(q.category);
-    // Unknown category → no results (rather than ignoring the filter)
-    builder.where({ category: { $in: ids ?? [] } });
-  }
-  if (q.gender) {
-    // Unisex pieces show up for everyone
-    builder.where({ gender: q.gender === 'unisex' ? 'unisex' : { $in: [q.gender, 'unisex'] } });
-  }
-  if (q.minPrice !== undefined || q.maxPrice !== undefined) {
-    builder.where({
-      finalPrice: {
-        ...(q.minPrice !== undefined && { $gte: q.minPrice }),
-        ...(q.maxPrice !== undefined && { $lte: q.maxPrice }),
-      },
-    });
-  }
-  if (q.size) builder.where({ 'variants.size': q.size });
-  if (q.color) builder.where({ 'colors.name': new RegExp(`^${escapeRegex(q.color)}$`, 'i') });
-  if (q.tag) builder.where({ tags: q.tag });
-  if (q.sale) builder.where({ discountPrice: { $ne: null } });
-  if (q.inStock) builder.where({ totalStock: { $gt: 0 } });
-  if (q.featured) builder.where({ isFeatured: true });
-
-  return builder
-    .search(q.search, PRODUCT_SEARCH_FIELDS)
+  const filter = await buildProductFilter(q);
+  return new QueryBuilder(Product, { page: q.page, limit: q.limit })
+    .where(filter)
     .sort(q.sort, PRODUCT_SORTS, 'newest')
     .paginate(12, 48)
     .select(PRODUCT_LIST_PROJECTION)
     .exec({ populate: CATEGORY_FIELDS });
+};
+
+/**
+ * Options for the shop's filter sidebar, with how many products each option would show.
+ * Each group ignores its OWN filter (standard "faceted search"): with size=M selected you
+ * still see counts for S, L... so you can add them. Four small queries run in parallel.
+ */
+const getFilterOptions = async (q: ProductListQuery) => {
+  const [sizeFilter, colorFilter, priceFilter, categoryFilter] = await Promise.all([
+    buildProductFilter(q, { omit: 'size' }),
+    buildProductFilter(q, { omit: 'color' }),
+    buildProductFilter(q, { omit: 'price' }),
+    buildProductFilter(q, { omit: 'category' }),
+  ]);
+
+  const [sizes, colors, price, categories] = await Promise.all([
+    // Count products (not variants) per size
+    Product.aggregate<{ _id: string; count: number }>([
+      { $match: sizeFilter },
+      { $unwind: '$variants' },
+      { $group: { _id: { product: '$_id', size: '$variants.size' } } },
+      { $group: { _id: '$_id.size', count: { $sum: 1 } } },
+    ]),
+    Product.aggregate<{ _id: { name: string; hex: string }; count: number }>([
+      { $match: colorFilter },
+      { $unwind: '$colors' },
+      { $group: { _id: { name: '$colors.name', hex: '$colors.hex' }, count: { $sum: 1 } } },
+    ]),
+    // Cheapest and dearest matching product (uses the finalPrice index)
+    Promise.all([
+      Product.findOne(priceFilter).sort({ finalPrice: 1 }).select('finalPrice').lean(),
+      Product.findOne(priceFilter).sort({ finalPrice: -1 }).select('finalPrice').lean(),
+    ]),
+    Product.aggregate<{ _id: Types.ObjectId; count: number }>([
+      { $match: categoryFilter },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  // "Ivory" and "ivory" (or two slightly different hex codes) are the same colour: merge them,
+  // keeping the most common spelling and hex
+  const colorMap = new Map<string, { name: string; hex: string; count: number; top: number }>();
+  for (const { _id, count } of colors) {
+    const key = _id.name.toLowerCase();
+    const existing = colorMap.get(key);
+    if (!existing) colorMap.set(key, { name: _id.name, hex: _id.hex, count, top: count });
+    else {
+      existing.count += count;
+      if (count > existing.top)
+        Object.assign(existing, { name: _id.name, hex: _id.hex, top: count });
+    }
+  }
+
+  const categoryDocs = await Category.find({
+    _id: { $in: categories.map((c) => c._id) },
+    isActive: true,
+  }).select('name slug sortOrder parent');
+  const countById = new Map(categories.map((c) => [String(c._id), c.count]));
+
+  return {
+    categories: categoryDocs
+      .map((c) => ({
+        _id: c._id,
+        name: c.name,
+        slug: c.slug,
+        count: countById.get(String(c._id)) ?? 0,
+      }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    sizes: sizes
+      .map((s) => ({ value: s._id, count: s.count }))
+      .sort((a, b) => compareSizes(a.value, b.value)),
+    colors: [...colorMap.values()]
+      .map(({ name, hex, count }) => ({ name, hex, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    price: { min: price[0]?.finalPrice ?? 0, max: price[1]?.finalPrice ?? 0 },
+  };
+};
+
+/** Live search: a few matching products and categories for the search box */
+const getSuggestions = async (term: string) => {
+  const pattern = new RegExp(escapeRegex(term.trim()), 'i');
+  const [products, categories] = await Promise.all([
+    Product.find({
+      isActive: true,
+      $or: PRODUCT_SEARCH_FIELDS.map((field) => ({ [field]: pattern })),
+    })
+      .sort({ soldCount: -1, createdAt: -1 })
+      .limit(6)
+      .select('title slug price discountPrice finalPrice images category')
+      .populate(CATEGORY_FIELDS),
+    Category.find({ isActive: true, name: pattern }).limit(4).select('name slug'),
+  ]);
+  return { products, categories };
 };
 
 const getBySlug = async (slug: string) => {
@@ -127,4 +199,13 @@ const remove = async (id: string) => {
   if (!product) throw new AppError(404, 'Product not found');
 };
 
-export const ProductService = { getProducts, getBySlug, getRelated, create, update, remove };
+export const ProductService = {
+  getProducts,
+  getFilterOptions,
+  getSuggestions,
+  getBySlug,
+  getRelated,
+  create,
+  update,
+  remove,
+};
