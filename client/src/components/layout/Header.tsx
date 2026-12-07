@@ -9,6 +9,7 @@ import { HeaderAccount } from '@/components/auth/HeaderAccount';
 import { Logo } from '@/components/Logo';
 import { IconButton } from '@/components/ui/IconButton';
 import { cn } from '@/lib/cn';
+import { getMockSuggestions } from '@/mocks/products';
 import { BagDrawer } from './BagDrawer';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
@@ -26,6 +27,9 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  // FRONTEND VERSION: mock suggestions. Integration swaps this line for useSearchSuggestions().
+  const suggestions = getMockSuggestions(searchQuery);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -99,7 +103,13 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
       </div>
 
       <MobileNav open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchDialog
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        query={searchQuery}
+        onQueryChange={setSearchQuery}
+        suggestions={suggestions}
+      />
       <BagDrawer open={bagOpen} onClose={() => setBagOpen(false)} />
     </header>
   );

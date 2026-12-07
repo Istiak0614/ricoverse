@@ -16,7 +16,67 @@ import { Pagination } from '@/components/ui/Pagination';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { ActiveFilters } from '@/components/shop/ActiveFilters';
+import {
+  FilterPanel,
+  type FlagFilter,
+  type ListFilter,
+  type SelectedFilters,
+} from '@/components/shop/FilterPanel';
 import { formatPrice } from '@/lib/formatPrice';
+import { mockFilterOptions } from '@/mocks/products';
+
+const NO_FILTERS: SelectedFilters = {
+  categories: [],
+  sizes: [],
+  colors: [],
+  sale: false,
+  inStock: false,
+};
+
+/** Filter panel on mock data, so every control can be tried without the API */
+function FilterDemo() {
+  const [selected, setSelected] = useState<SelectedFilters>({ ...NO_FILTERS, sizes: ['M'] });
+  const toggle = (group: ListFilter, value: string) =>
+    setSelected((s) => ({
+      ...s,
+      [group]: s[group].includes(value)
+        ? s[group].filter((v) => v !== value)
+        : [...s[group], value],
+    }));
+  const toggleFlag = (flag: FlagFilter) => setSelected((s) => ({ ...s, [flag]: !s[flag] }));
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
+      <div className="bg-paper px-4">
+        <FilterPanel
+          options={mockFilterOptions}
+          selected={selected}
+          onToggle={toggle}
+          onToggleFlag={toggleFlag}
+          onPriceChange={({ min, max }) =>
+            setSelected((s) => ({ ...s, minPrice: min, maxPrice: max }))
+          }
+        />
+      </div>
+      <div className="space-y-4">
+        <ActiveFilters
+          selected={selected}
+          options={mockFilterOptions}
+          onRemove={toggle}
+          onRemoveFlag={toggleFlag}
+          onRemovePrice={() =>
+            setSelected((s) => ({ ...s, minPrice: undefined, maxPrice: undefined }))
+          }
+          onClearAll={() => setSelected(NO_FILTERS)}
+        />
+        <pre className="overflow-x-auto bg-paper p-4 font-mono text-xs text-ink-soft">
+          {JSON.stringify(selected, null, 2)}
+        </pre>
+      </div>
+    </div>
+  );
+}
 
 const colors = [
   { name: 'paper', className: 'bg-paper', hex: '#ffffff' },
@@ -191,6 +251,10 @@ export function StyleGuidePage() {
               description="Pieces you add will wait here for you."
             />
           </Drawer>
+        </Section>
+
+        <Section id="filters" title="Shop filters (mock data)">
+          <FilterDemo />
         </Section>
 
         <Section id="feedback" title="Accordion, pagination, skeleton, empty state">
