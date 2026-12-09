@@ -25,21 +25,25 @@ const issueTokens = (user: UserDocument) => {
   };
 };
 
-const register = async (payload: RegisterInput) => {
-  const exists = await User.exists({ email: payload.email });
-  if (exists) throw new AppError(409, 'An account with this email already exists');
+const LABEL = { email: 'email', phone: 'phone number' } as const;
+
+const register = async ({ identifier, password }: RegisterInput) => {
+  const { field, value } = identifier;
+  if (await User.exists({ [field]: value })) {
+    throw new AppError(409, `An account with this ${LABEL[field]} already exists`);
+  }
 
   // Role is never taken from the request: everyone who signs up is a customer.
-  const user = await User.create({ ...payload, role: USER_ROLE.customer });
+  const user = await User.create({ [field]: value, password, role: USER_ROLE.customer });
   return { user: toPublicUser(user), ...issueTokens(user) };
 };
 
-const login = async ({ email, password }: LoginInput) => {
-  const user = await User.findOne({ email }).select('+password');
+const login = async ({ identifier, password }: LoginInput) => {
+  const user = await User.findOne({ [identifier.field]: identifier.value }).select('+password');
 
-  // Same message for "no user" and "wrong password" so attackers cannot discover emails.
+  // Same message for "no user" and "wrong password" so attackers cannot discover accounts.
   if (!user || !(await user.isPasswordMatched(password))) {
-    throw new AppError(401, 'Incorrect email or password');
+    throw new AppError(401, 'Incorrect email/phone or password');
   }
   if (user.isBlocked) throw new AppError(403, 'This account has been blocked');
 

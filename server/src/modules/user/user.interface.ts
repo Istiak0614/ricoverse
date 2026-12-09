@@ -3,10 +3,12 @@ import type { HydratedDocument, Model } from 'mongoose';
 import type { UserRole } from './user.constant';
 
 export interface IUser {
-  name: string;
-  email: string;
+  name?: string;
+  /** At least one of email / phone is always set */
+  email?: string;
   password: string;
   role: UserRole;
+  /** 01XXXXXXXXX */
   phone?: string;
   avatar?: string;
   isBlocked: boolean;
@@ -29,8 +31,8 @@ export interface UserModel extends Model<IUser, {}, IUserMethods> {}
 /** What the API sends to the client — never includes the password hash. */
 export interface PublicUser {
   _id: string;
-  name: string;
-  email: string;
+  name?: string;
+  email?: string;
   role: UserRole;
   phone?: string;
   avatar?: string;
