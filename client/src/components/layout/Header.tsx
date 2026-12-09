@@ -1,7 +1,7 @@
 // client/src/components/layout/Header.tsx
 // Sticky site header.
-// Desktop (xl+): mega menu · logo · search, wishlist, bag, account
-// Mobile:        menu, search · logo · wishlist, bag
+// Desktop (xl+): logo · mega menu (centred) · search, wishlist, bag, account
+// Smaller:       menu, logo · search, wishlist, bag
 import { Heart, Menu, Search, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -45,27 +45,29 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
         scrolled ? 'border-line shadow-[0_1px_12px_rgb(18_17_16/0.06)]' : 'border-line/70',
       )}
     >
-      <div className="container-site grid h-[var(--header-height)] grid-cols-[1fr_auto_1fr] items-center">
-        {/* Left */}
-        <div className="flex items-center">
-          <div className="flex items-center gap-1 xl:hidden">
-            <IconButton label="Open menu" onClick={() => setMenuOpen(true)} className="-ml-2">
-              <Menu />
-            </IconButton>
-            <IconButton label="Search" onClick={() => setSearchOpen(true)}>
-              <Search />
-            </IconButton>
-          </div>
-          <div className="hidden xl:block">
-            <MegaMenu />
-          </div>
+      <div className="container-site flex h-[var(--header-height)] items-center gap-6 xl:grid xl:grid-cols-[auto_1fr_auto]">
+        {/* Left: logo (with the menu button before it on smaller screens) */}
+        <div className="flex items-center gap-1">
+          <IconButton
+            label="Open menu"
+            onClick={() => setMenuOpen(true)}
+            className="-ml-2 xl:hidden"
+          >
+            <Menu />
+          </IconButton>
+          <Logo />
         </div>
 
-        {/* Centre */}
-        <Logo />
+        {/* Centre: main navigation (desktop) */}
+        <div className="hidden justify-center xl:flex">
+          <MegaMenu />
+        </div>
 
         {/* Right */}
-        <div className="flex items-center justify-end gap-1 sm:gap-2">
+        <div className="ml-auto flex items-center justify-end gap-1 sm:gap-2">
+          <IconButton label="Search" onClick={() => setSearchOpen(true)} className="xl:hidden">
+            <Search />
+          </IconButton>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
