@@ -9,7 +9,7 @@ import { loginSchema, type LoginValues } from '@/lib/validations/auth';
 import type { AuthFormProps } from './types';
 import { useServerFieldErrors } from './useServerFieldErrors';
 
-const FIELDS = ['email', 'password'] as const;
+const FIELDS = ['identifier', 'password'] as const;
 
 export function LoginForm({
   onSubmit,
@@ -24,7 +24,7 @@ export function LoginForm({
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { identifier: '', password: '' },
     mode: 'onTouched',
   });
 
@@ -35,12 +35,14 @@ export function LoginForm({
       {serverError && <Alert>{serverError}</Alert>}
 
       <Input
-        label="Email"
-        type="email"
-        autoComplete="email"
-        placeholder="you@example.com"
-        error={errors.email?.message}
-        {...register('email')}
+        label="Email or phone number"
+        type="text"
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder="you@example.com or 01XXXXXXXXX"
+        error={errors.identifier?.message}
+        {...register('identifier')}
       />
 
       <PasswordInput

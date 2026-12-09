@@ -3,6 +3,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { cn } from '@/lib/cn';
 import { accountNav } from '@/lib/navigation';
+import { getFirstName } from '@/lib/user';
 import { selectUser, useAuthStore } from '@/store/authStore';
 
 export function AccountLayout() {
@@ -13,7 +14,7 @@ export function AccountLayout() {
       <div className="container-site py-10 lg:py-16">
         <header className="mb-8 lg:mb-12">
           <p className="eyebrow">My account</p>
-          <h1 className="mt-2 text-4xl">Hello, {user?.name.split(' ')[0] ?? 'there'}.</h1>
+          <h1 className="mt-2 text-4xl">Hello, {(user && getFirstName(user)) ?? 'there'}.</h1>
         </header>
 
         <div className="grid gap-8 lg:grid-cols-[13rem_1fr] lg:gap-12">

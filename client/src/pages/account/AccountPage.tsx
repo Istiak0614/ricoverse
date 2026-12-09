@@ -1,6 +1,7 @@
 // client/src/pages/account/AccountPage.tsx
 // Account overview (inside AccountLayout, which shows the greeting and menu).
 // Editing the profile comes in WEB-9. This route is wrapped in <RequireAuth />.
+import { formatPhone } from '@/lib/user';
 import { selectUser, useAuthStore } from '@/store/authStore';
 import type { User } from '@/types/user';
 
@@ -9,9 +10,9 @@ const memberSince = (iso: string) =>
 
 export function AccountView({ user }: { user: User }) {
   const rows = [
-    { label: 'Name', value: user.name },
-    { label: 'Email', value: user.email },
-    { label: 'Phone', value: user.phone ?? '—' },
+    { label: 'Name', value: user.name || 'Not added yet' },
+    { label: 'Email', value: user.email || '—' },
+    { label: 'Phone', value: user.phone ? formatPhone(user.phone) : '—' },
     { label: 'Member since', value: memberSince(user.createdAt) },
   ];
 
