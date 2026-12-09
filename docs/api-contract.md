@@ -47,19 +47,22 @@ Response `200`:
 
 ## Auth (WEB-3)
 
-`PublicUser` (returned wherever a user appears; never includes the password):
+`PublicUser` (returned wherever a user appears; never includes the password). Every account has an
+`email` **or** a `phone` (or both); `name` is optional and can be added later from the account page.
 
 ```json
 {
   "_id": "673a1f...",
-  "name": "Jawadul Hasan",
+  "name": null,
   "email": "jawad@example.com",
-  "role": "customer",
   "phone": "01712345678",
+  "role": "customer",
   "avatar": null,
   "createdAt": "2026-11-16T10:00:00.000Z"
 }
 ```
+
+Phones are always stored and returned as `01XXXXXXXXX`.
 
 The refresh token is set as an **httpOnly cookie** named `refreshToken` (path `/api/v1/auth`, 7 days).
 The client never reads it; it only has to send requests with `withCredentials: true`.
@@ -67,15 +70,15 @@ The access token (15 min) is returned in the body and kept **in memory** on the 
 
 ### POST /auth/register — public (rate limited)
 
-Request:
+Request: one `identifier` (email **or** Bangladeshi mobile) + `password`.
 
 ```json
-{ "name": "Jawadul Hasan", "email": "jawad@example.com", "password": "Secret123", "phone": "01712345678" }
+{ "identifier": "01712345678", "password": "Secret123" }
 ```
 
+- `identifier`: an email (`jawad@example.com`), or a mobile in any common format: `01712345678`, `+8801712345678`, `8801712345678`, `01712-345678`
 - `password`: 8–72 chars, at least one letter and one number
-- `phone`: optional, Bangladeshi mobile (`01XXXXXXXXX` or `+8801XXXXXXXXX`)
-- Any `role` sent is ignored: new accounts are always `customer`
+- Any `role` or `name` sent is ignored: new accounts are always `customer`
 
 Response `201` (+ `Set-Cookie: refreshToken=...`):
 
@@ -83,15 +86,15 @@ Response `201` (+ `Set-Cookie: refreshToken=...`):
 { "success": true, "message": "Account created", "data": { "user": { "...PublicUser" }, "accessToken": "eyJ..." } }
 ```
 
-Errors: `400` validation (`errorSources[].path` = field name), `409` email already exists, `429` too many attempts.
+Errors: `400` validation (`errorSources[].path` = `identifier` or `password`), `409` "An account with this email/phone number already exists", `429` too many attempts.
 
 ### POST /auth/login — public (rate limited)
 
-Request: `{ "email": "jawad@example.com", "password": "Secret123" }`
+Request: `{ "identifier": "jawad@example.com", "password": "Secret123" }` (email or phone, any format above)
 
 Response `200` (+ cookie): same `data` shape as register, message `"Signed in"`.
 
-Errors: `400` validation, `401` `"Incorrect email or password"`, `403` account blocked, `429` too many attempts.
+Errors: `400` validation, `401` `"Incorrect email/phone or password"`, `403` account blocked, `429` too many attempts.
 
 ### POST /auth/refresh-token — cookie
 
@@ -224,3 +227,59 @@ Create body:
 ```
 
 Validation: `discountPrice` < `price`; every variant colour must be in `colors`; no duplicate size + colour; at most 8 images; prices are whole numbers.
+
+## Uploads (WEB-4)
+
+### POST /uploads/images — admin
+
+`multipart/form-data` with up to **8** files in the field **`images`** (JPG, PNG, WebP or AVIF, max **5 MB** each).
+Optional `?folder=categories` (default `products`).
+
+Response `201`:
+
+```json
+{ "data": [{ "url": "https://res.cloudinary.com/<cloud>/image/upload/f_auto,q_auto/v1/ricoverse/products/abc.jpg",
+             "publicId": "ricoverse/products/abc", "width": 1600, "height": 2000, "bytes": 182344 }] }
+```
+
+Put the `url`s into a product's `images` array (POST/PATCH `/products`).
+Errors: `400` wrong type, too big, too many or wrong field; `401`/`403`; `503` if the server has no `CLOUDINARY_*` keys.
+
+## Filters & search (WEB-5)
+
+Lists accept several values separated by commas: `category=bags,shoes`, `size=S,M`, `color=ivory,ink`. Several values mean **any of** them. Max 20 values each.
+
+### GET /products/filters — public
+
+Takes the **same query string as `GET /products`** and returns the options for the filter sidebar, each with how many products it would show.
+Each group ignores its own filter. With `size=M` selected you still get counts for S, L and so on, so the shopper can add them.
+
+```json
+{
+  "data": {
+    "categories": [{ "_id": "674...", "name": "Shirts", "slug": "shirts", "count": 3 }],
+    "sizes": [{ "value": "S", "count": 13 }, { "value": "M", "count": 13 }],
+    "colors": [{ "name": "Ivory", "hex": "#efe9dd", "count": 5 }],
+    "price": { "min": 1440, "max": 12500 }
+  }
+}
+```
+
+Sizes come sorted the way shoppers expect: `XS S M L XL XXL`, then shoe sizes, then kids ages, with `One size` last.
+
+### GET /products/suggestions?q=lin — public
+
+For the live search box. `q` must be 2–100 characters.
+
+```json
+{
+  "data": {
+    "products": [{ "_id": "674...", "title": "Washed Linen Overshirt", "slug": "washed-linen-overshirt",
+                   "price": 4250, "discountPrice": null, "finalPrice": 4250, "images": [],
+                   "category": { "_id": "674...", "name": "Shirts", "slug": "shirts" } }],
+    "categories": [{ "_id": "674...", "name": "Bags", "slug": "bags" }]
+  }
+}
+```
+
+Up to 6 products (best sellers first) and 4 categories.

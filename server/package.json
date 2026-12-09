@@ -12,7 +12,8 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
     "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"",
-    "seed:catalog": "tsx src/scripts/seedCatalog.ts"
+    "seed:catalog": "tsx src/scripts/seedCatalog.ts",
+    "db:sync-indexes": "tsx src/scripts/syncIndexes.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

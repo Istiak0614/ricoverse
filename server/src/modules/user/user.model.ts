@@ -7,18 +7,16 @@ import type { IUser, IUserMethods, UserModel } from './user.interface';
 
 const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 60 },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
+    // Optional: sign-up only asks for email OR phone + password. Users can add a name later.
+    name: { type: String, trim: true, maxlength: 60 },
+    // Email and phone are each optional, but every account must have at least one (see below).
+    // sparse: the unique rule only applies to accounts that HAVE the field.
+    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
+    // Always stored as 01XXXXXXXXX (see utils/phone.ts)
+    phone: { type: String, unique: true, sparse: true, trim: true, match: /^01[3-9]\d{8}$/ },
     // select: false → the hash is never returned unless a query asks for '+password'
     password: { type: String, required: true, minlength: 8, select: false },
     role: { type: String, enum: USER_ROLES, default: USER_ROLE.customer },
-    phone: { type: String, trim: true },
     avatar: { type: String },
     isBlocked: { type: Boolean, default: false },
     passwordChangedAt: { type: Date, select: false },
@@ -35,6 +33,12 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
     },
   },
 );
+
+userSchema.pre('validate', function () {
+  if (!this.email && !this.phone) {
+    this.invalidate('email', 'An email address or phone number is required');
+  }
+});
 
 // Hash the password whenever it is created or changed.
 userSchema.pre('save', async function () {
