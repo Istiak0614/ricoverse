@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { HeaderAccount } from '@/components/auth/HeaderAccount';
+import { Logo } from '@/components/Logo';
 import { Drawer } from '@/components/ui/Drawer';
 import { IconButton } from '@/components/ui/IconButton';
 import { cn } from '@/lib/cn';
@@ -74,9 +75,7 @@ export function AdminLayout() {
     <div className="min-h-dvh bg-cream lg:grid lg:grid-cols-[15rem_1fr]">
       {/* Sidebar (desktop) */}
       <aside className="sticky top-0 hidden h-dvh flex-col bg-ink px-4 py-6 lg:flex">
-        <Link to="/admin" className="px-3 font-display text-xl tracking-[0.18em] text-paper">
-          RICOVERSE
-        </Link>
+        <Logo to="/admin" tone="light" className="px-3" />
         <p className="mt-1 px-3 font-mono text-[0.625rem] tracking-[0.14em] text-paper/50 uppercase">
           Admin
         </p>
