@@ -191,7 +191,7 @@ export function StyleGuidePage() {
             />
           </div>
           <div className="max-w-3xl space-y-3">
-            <Alert>Incorrect email or password</Alert>
+            <Alert>Incorrect email/phone or password</Alert>
             <Alert tone="success">Your address was saved.</Alert>
           </div>
         </Section>

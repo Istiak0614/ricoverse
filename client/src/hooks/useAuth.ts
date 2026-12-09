@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { authApi } from '@/api/auth.api';
 import { getErrorMessage, refreshSession } from '@/api/axios';
 import { getPostAuthPath } from '@/lib/postAuthPath';
+import { getFirstName } from '@/lib/user';
 import { useAuthStore } from '@/store/authStore';
 import type { User } from '@/types/user';
 
@@ -17,6 +18,12 @@ const useRedirectAfterAuth = () => {
   return (user: User) => navigate(getPostAuthPath(user, location.state), { replace: true });
 };
 
+/** ", Nadia" — or nothing if the account has no name yet */
+const withName = (user: User) => {
+  const first = getFirstName(user);
+  return first ? `, ${first}` : '';
+};
+
 export const useLogin = () => {
   const setAuth = useAuthStore((s) => s.setAuth);
   const redirect = useRedirectAfterAuth();
@@ -25,7 +32,7 @@ export const useLogin = () => {
     mutationFn: authApi.login,
     onSuccess: (data) => {
       setAuth(data);
-      toast.success(`Welcome back, ${data.user.name.split(' ')[0]}`);
+      toast.success(`Welcome back${withName(data.user)}`);
       redirect(data.user);
     },
   });
@@ -39,7 +46,7 @@ export const useRegister = () => {
     mutationFn: authApi.register,
     onSuccess: (data) => {
       setAuth(data);
-      toast.success(`Welcome to RICOVERSE, ${data.user.name.split(' ')[0]}`);
+      toast.success(`Welcome to RICOVERSE${withName(data.user)}`);
       redirect(data.user);
     },
   });

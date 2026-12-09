@@ -3,17 +3,16 @@ import { Link, useLocation } from 'react-router';
 import { getErrorMessage, getErrorStatus, getFieldErrors } from '@/api/axios';
 import { RegisterForm } from '@/components/auth/RegisterForm';
 import { useRegister } from '@/hooks/useAuth';
-import { toRegisterRequest } from '@/lib/validations/auth';
 
 export function RegisterPage() {
   const registerUser = useRegister();
   const location = useLocation();
   const status = getErrorStatus(registerUser.error);
 
-  // 409 = email already used → show it under the email field instead of a banner
+  // 409 = email/phone already used → show it under that field instead of a banner
   const fieldErrors =
     status === 409
-      ? [{ path: 'email', message: getErrorMessage(registerUser.error) }]
+      ? [{ path: 'identifier', message: getErrorMessage(registerUser.error) }]
       : getFieldErrors(registerUser.error);
   const serverError =
     registerUser.error && status !== 400 && status !== 409
@@ -37,7 +36,7 @@ export function RegisterPage() {
 
       <div className="mt-8">
         <RegisterForm
-          onSubmit={(values) => registerUser.mutate(toRegisterRequest(values))}
+          onSubmit={(values) => registerUser.mutate(values)}
           isSubmitting={registerUser.isPending}
           serverError={serverError}
           fieldErrors={fieldErrors}

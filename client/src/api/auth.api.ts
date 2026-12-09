@@ -5,15 +5,15 @@ import type { ApiResponse } from '@/types/api';
 import type { AuthPayload, User } from '@/types/user';
 
 export interface LoginRequest {
-  email: string;
+  /** Email or Bangladeshi mobile number, in any common format */
+  identifier: string;
   password: string;
 }
 
 export interface RegisterRequest {
-  name: string;
-  email: string;
+  /** Email or Bangladeshi mobile number, in any common format */
+  identifier: string;
   password: string;
-  phone?: string;
 }
 
 export const authApi = {

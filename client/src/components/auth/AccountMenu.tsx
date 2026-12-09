@@ -3,10 +3,11 @@
 // Integration passes the real user and onSignOut.
 import { LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { Link } from 'react-router';
+import { getAccountLabel } from '@/lib/user';
 import type { User } from '@/types/user';
 
 interface AccountMenuProps {
-  user: Pick<User, 'name' | 'role'> | null;
+  user: Pick<User, 'name' | 'email' | 'phone' | 'role'> | null;
   onSignOut?: () => void;
   isSigningOut?: boolean;
 }
@@ -24,7 +25,7 @@ export function AccountMenu({ user, onSignOut, isSigningOut }: AccountMenuProps)
     );
   }
 
-  const firstName = user.name.split(' ')[0];
+  const label = getAccountLabel(user);
 
   return (
     <div className="flex items-center gap-4 text-sm">
@@ -39,7 +40,7 @@ export function AccountMenu({ user, onSignOut, isSigningOut }: AccountMenuProps)
       )}
       <Link to="/account" className="inline-flex items-center gap-2 hover:text-bronze">
         <UserRound className="size-4" aria-hidden="true" />
-        <span className="max-w-24 truncate">{firstName}</span>
+        <span className="max-w-28 truncate">{label}</span>
       </Link>
       <button
         type="button"

@@ -8,7 +8,7 @@ export interface FieldError {
 export interface AuthFormProps<TValues> {
   onSubmit: (values: TValues) => void | Promise<void>;
   isSubmitting?: boolean;
-  /** Message shown above the form, e.g. "Incorrect email or password" */
+  /** Message shown above the form, e.g. "Incorrect email/phone or password" */
   serverError?: string | null;
   /** Field errors from a 400 response, shown under the matching inputs */
   fieldErrors?: FieldError[];
