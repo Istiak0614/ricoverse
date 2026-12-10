@@ -62,6 +62,12 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await import('@/pages/ShopPage')).ShopPage }),
           },
           {
+            path: 'cart',
+            handle: title('Your bag'),
+            lazy: async () => ({ Component: (await import('@/pages/CartPage')).CartPage }),
+          },
+          comingSoon('checkout', 'Checkout', 'WEB-7 (Checkout & Orders)'),
+          {
             path: 'product/:slug',
             handle: { title: 'Product', dynamicTitle: true } satisfies RouteHandle,
             lazy: async () => ({ Component: (await import('@/pages/ProductPage')).ProductPage }),
@@ -83,7 +89,13 @@ export const router = createBrowserRouter([
                     }),
                   },
                   comingSoon('orders', 'Orders', 'WEB-7 (Checkout & Orders)'),
-                  comingSoon('wishlist', 'Wishlist', 'WEB-6 (Cart & Wishlist)'),
+                  {
+                    path: 'wishlist',
+                    handle: title('Wishlist'),
+                    lazy: async () => ({
+                      Component: (await import('@/pages/account/WishlistPage')).WishlistPage,
+                    }),
+                  },
                   comingSoon('addresses', 'Addresses', 'WEB-9 (Customer Account)'),
                   comingSoon('password', 'Change password', 'WEB-3 part 2 (Sprint 2)'),
                 ],

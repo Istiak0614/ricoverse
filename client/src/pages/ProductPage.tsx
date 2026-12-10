@@ -1,12 +1,12 @@
 // client/src/pages/ProductPage.tsx
-// Product details from the API. Add-to-bag is connected to the cart in WEB-6.
+// Product details from the API. "Add to bag" adds to the cart and opens the bag drawer.
 import { AxiosError } from 'axios';
 import { useParams } from 'react-router';
-import { toast } from 'sonner';
 import { getErrorMessage } from '@/api/axios';
 import { ProductDetailSkeleton } from '@/components/product/ProductDetailSkeleton';
 import { ProductDetailView } from '@/components/product/ProductDetailView';
 import { Alert } from '@/components/ui/Alert';
+import { useCart } from '@/hooks/useCart';
 import { useProduct, useRelatedProducts } from '@/hooks/useProducts';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -14,6 +14,7 @@ export function ProductPage() {
   const { slug } = useParams();
   const product = useProduct(slug);
   const related = useRelatedProducts(slug);
+  const bag = useCart();
 
   if (product.isPending) return <ProductDetailSkeleton />;
 
@@ -40,11 +41,10 @@ export function ProductPage() {
         product={item}
         related={related.data}
         isRelatedLoading={related.isPending}
-        onAddToBag={(variant, quantity) => {
-          toast.success(`${item.title} (${variant.color}, ${variant.size}) × ${quantity}`, {
-            description: 'The bag is connected in the next module (WEB-6).',
-          });
+        onAddToBag={async (variant, quantity) => {
+          await bag.addItem(item._id, variant, quantity);
         }}
+        isAdding={bag.isAdding}
       />
     </>
   );
