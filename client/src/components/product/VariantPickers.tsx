@@ -132,33 +132,56 @@ interface QuantityStepperProps {
   value: number;
   onChange: (value: number) => void;
   max: number;
+  /** "sm" for cart lines */
+  size?: 'md' | 'sm';
+  disabled?: boolean;
+  /** Names the product for screen readers, e.g. "Linen Shirt, M" */
+  itemLabel?: string;
 }
 
-export function QuantityStepper({ value, onChange, max }: QuantityStepperProps) {
-  const button =
-    'grid size-12 place-items-center transition-colors hover:bg-sand/50 disabled:opacity-30 disabled:hover:bg-transparent';
+export function QuantityStepper({
+  value,
+  onChange,
+  max,
+  size = 'md',
+  disabled,
+  itemLabel,
+}: QuantityStepperProps) {
+  const small = size === 'sm';
+  const button = cn(
+    'grid place-items-center transition-colors hover:bg-sand/50 disabled:opacity-30 disabled:hover:bg-transparent',
+    small ? 'size-10' : 'size-12',
+  );
+  const suffix = itemLabel ? ` of ${itemLabel}` : '';
   return (
-    <div className="flex h-12 items-center border border-line" role="group" aria-label="Quantity">
+    <div
+      className={cn('flex items-center border border-line', small ? 'h-10' : 'h-12')}
+      role="group"
+      aria-label={`Quantity${suffix}`}
+    >
       <button
         type="button"
         className={button}
         onClick={() => onChange(value - 1)}
-        disabled={value <= 1}
-        aria-label="Decrease quantity"
+        disabled={disabled || value <= 1}
+        aria-label={`Decrease quantity${suffix}`}
       >
-        <Minus className="size-4" />
+        <Minus className={small ? 'size-3.5' : 'size-4'} />
       </button>
-      <output className="w-8 text-center font-mono text-sm" aria-live="polite">
+      <output
+        className={cn('text-center font-mono text-sm', small ? 'w-6' : 'w-8')}
+        aria-live="polite"
+      >
         {value}
       </output>
       <button
         type="button"
         className={button}
         onClick={() => onChange(value + 1)}
-        disabled={value >= max}
-        aria-label="Increase quantity"
+        disabled={disabled || value >= max}
+        aria-label={`Increase quantity${suffix}`}
       >
-        <Plus className="size-4" />
+        <Plus className={small ? 'size-3.5' : 'size-4'} />
       </button>
     </div>
   );

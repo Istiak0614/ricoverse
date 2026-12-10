@@ -17,6 +17,9 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ActiveFilters } from '@/components/shop/ActiveFilters';
+import { CartLineItem } from '@/components/cart/CartLineItem';
+import { CartSummary } from '@/components/cart/CartSummary';
+import { BagDrawer } from '@/components/layout/BagDrawer';
 import {
   FilterPanel,
   type FlagFilter,
@@ -24,7 +27,9 @@ import {
   type SelectedFilters,
 } from '@/components/shop/FilterPanel';
 import { formatPrice } from '@/lib/formatPrice';
+import { mockCart } from '@/mocks/cart';
 import { mockFilterOptions } from '@/mocks/products';
+import type { Cart, CartLine } from '@/types/cart';
 
 const NO_FILTERS: SelectedFilters = {
   categories: [],
@@ -90,6 +95,65 @@ const colors = [
   { name: 'line', className: 'bg-line', hex: '#e6e0d6' },
   { name: 'clay', className: 'bg-clay', hex: '#c9a98a' },
 ];
+
+/** Bag lines and drawer on mock data: change quantities, remove lines */
+function CartDemo() {
+  const [cart, setCart] = useState<Cart>(mockCart);
+  const [bagOpen, setBagOpen] = useState(false);
+  const recount = (items: CartLine[]): Cart => {
+    const buyable = items.filter((l) => l.status === 'ok' || l.status === 'reduced');
+    return {
+      items,
+      itemCount: buyable.reduce((sum, l) => sum + l.quantity, 0),
+      subtotal: buyable.reduce((sum, l) => sum + l.lineTotal, 0),
+      hasIssues: items.some((l) => l.status !== 'ok'),
+    };
+  };
+  const setQuantity = (line: CartLine, quantity: number) =>
+    setCart((c) =>
+      recount(
+        c.items.map((l) =>
+          l.sku === line.sku ? { ...l, quantity, lineTotal: l.unitPrice * quantity } : l,
+        ),
+      ),
+    );
+  const remove = (line: CartLine) =>
+    setCart((c) => recount(c.items.filter((l) => l.sku !== line.sku)));
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <ul className="divide-y divide-line bg-paper px-5">
+        {cart.items.map((line) => (
+          <CartLineItem
+            key={line.sku}
+            line={line}
+            size="regular"
+            onQuantityChange={setQuantity}
+            onRemove={remove}
+          />
+        ))}
+      </ul>
+      <div className="space-y-4">
+        <div className="bg-paper p-5">
+          <CartSummary cart={cart} />
+        </div>
+        <Button variant="outline" fullWidth onClick={() => setBagOpen(true)}>
+          Open bag drawer
+        </Button>
+        <Button variant="ghost" fullWidth onClick={() => setCart(mockCart)}>
+          Reset demo
+        </Button>
+      </div>
+      <BagDrawer
+        open={bagOpen}
+        onClose={() => setBagOpen(false)}
+        cart={cart}
+        onQuantityChange={setQuantity}
+        onRemove={remove}
+      />
+    </div>
+  );
+}
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -255,6 +319,10 @@ export function StyleGuidePage() {
 
         <Section id="filters" title="Shop filters (mock data)">
           <FilterDemo />
+        </Section>
+
+        <Section id="cart" title="Bag lines, summary and drawer (mock data)">
+          <CartDemo />
         </Section>
 
         <Section id="feedback" title="Accordion, pagination, skeleton, empty state">

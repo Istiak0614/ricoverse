@@ -1,12 +1,13 @@
 // client/src/components/product/ProductDetailView.tsx
 // The whole product page as props, so it runs on mock data (Frontend) or the API (Integration).
-// `onAddToBag` receives the chosen variant and quantity; the cart is connected in WEB-6.
-import { Check, Truck } from 'lucide-react';
+// `onAddToBag` receives the chosen variant and quantity. The heart uses WishlistContext.
+import { Check, Heart, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { Accordion, AccordionItem } from '@/components/ui/Accordion';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
 import { Rating } from '@/components/ui/Rating';
+import { cn } from '@/lib/cn';
 import { formatPrice } from '@/lib/formatPrice';
 import {
   getColorStock,
@@ -20,6 +21,7 @@ import type { Product, ProductSummary, ProductVariant } from '@/types/product';
 import { ProductGallery } from './ProductGallery';
 import { ProductGrid } from './ProductGrid';
 import { SizeGuideModal } from './SizeGuideModal';
+import { useWishlistControls } from './WishlistContext';
 import { ColorPicker, QuantityStepper, SizePicker } from './VariantPickers';
 
 interface ProductDetailViewProps {
@@ -50,6 +52,8 @@ export function ProductDetailView({
   const [quantity, setQuantity] = useState(1);
   const [sizeError, setSizeError] = useState<string>();
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const wishlist = useWishlistControls();
+  const saved = wishlist?.isSaved(product._id) ?? false;
 
   const stock = size ? (stockBySize[size] ?? 0) : 0;
   const soldOut = product.totalStock === 0;
@@ -157,6 +161,18 @@ export function ProductDetailView({
                 </>
               )}
             </Button>
+            {wishlist && (
+              <button
+                type="button"
+                onClick={() => wishlist.toggle(product._id, product.title)}
+                aria-pressed={saved}
+                aria-label="Save to wishlist"
+                title={saved ? 'Saved to wishlist' : 'Save to wishlist'}
+                className="grid size-12 shrink-0 place-items-center border border-line transition-colors hover:border-ink"
+              >
+                <Heart className={cn('size-5 stroke-[1.5]', saved && 'fill-ink')} />
+              </button>
+            )}
           </div>
 
           <ul className="mt-4 space-y-1.5 text-xs text-ink-soft">

@@ -10,6 +10,7 @@ import { Logo } from '@/components/Logo';
 import { IconButton } from '@/components/ui/IconButton';
 import { useSearchSuggestions } from '@/hooks/useProducts';
 import { cn } from '@/lib/cn';
+import { useUiStore } from '@/store/uiStore';
 import { BagDrawer } from './BagDrawer';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
@@ -25,7 +26,10 @@ interface HeaderProps {
 export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [bagOpen, setBagOpen] = useState(false);
+  // In a store so "Add to bag" on the product page can open the drawer too
+  const bagOpen = useUiStore((s) => s.bagOpen);
+  const openBag = useUiStore((s) => s.openBag);
+  const closeBag = useUiStore((s) => s.closeBag);
   const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Live suggestions from the API (debounced inside the hook)
@@ -94,7 +98,7 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
             )}
           </Link>
 
-          <IconButton label="Open bag" count={bagCount} onClick={() => setBagOpen(true)}>
+          <IconButton label="Open bag" count={bagCount} onClick={openBag}>
             <ShoppingBag />
           </IconButton>
 
@@ -113,7 +117,7 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
         suggestions={suggestions.data}
         isLoadingSuggestions={suggestions.isLoading}
       />
-      <BagDrawer open={bagOpen} onClose={() => setBagOpen(false)} />
+      <BagDrawer open={bagOpen} onClose={closeBag} />
     </header>
   );
 }

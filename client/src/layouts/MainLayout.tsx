@@ -1,7 +1,6 @@
 // client/src/layouts/MainLayout.tsx
-// Page shell for the customer site: announcement bar, sticky header, page, footer.
+// Page shell for the customer site: sticky header, page, footer.
 import { Outlet } from 'react-router';
-import { AnnouncementBar } from '@/components/AnnouncementBar';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 
@@ -14,7 +13,6 @@ export function MainLayout() {
       >
         Skip to content
       </a>
-      <AnnouncementBar />
       <Header />
       <main id="main" className="flex-1">
         <Outlet />

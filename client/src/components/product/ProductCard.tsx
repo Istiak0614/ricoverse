@@ -1,6 +1,6 @@
 // client/src/components/product/ProductCard.tsx
 // Used in every product grid: home, shop, wishlist, "you might also like".
-// The wishlist heart only appears when `onToggleWishlist` is passed (connected in WEB-6).
+// The wishlist heart comes from WishlistContext (or the isWishlisted/onToggleWishlist props).
 import { Heart } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -9,11 +9,13 @@ import { formatPrice } from '@/lib/formatPrice';
 import { getDiscountPercent, isNewProduct, kindFromCategory, toneFromId } from '@/lib/product';
 import type { ProductSummary } from '@/types/product';
 import { ProductImage } from './ProductImage';
+import { useWishlistControls } from './WishlistContext';
 
 interface ProductCardProps {
   product: ProductSummary;
   /** Taller image for featured slots */
   size?: 'default' | 'large';
+  /** Overrides WishlistContext (e.g. on the wishlist page) */
   isWishlisted?: boolean;
   onToggleWishlist?: (productId: string) => void;
   /** Load the image immediately (cards in the first screen) */
@@ -24,11 +26,16 @@ interface ProductCardProps {
 export function ProductCard({
   product,
   size = 'default',
-  isWishlisted = false,
-  onToggleWishlist,
+  isWishlisted: isWishlistedProp,
+  onToggleWishlist: onToggleWishlistProp,
   priority,
   className,
 }: ProductCardProps) {
+  const wishlist = useWishlistControls();
+  const isWishlisted = isWishlistedProp ?? wishlist?.isSaved(product._id) ?? false;
+  const onToggleWishlist =
+    onToggleWishlistProp ??
+    (wishlist ? (id: string) => wishlist.toggle(id, product.title) : undefined);
   const { title, slug, price, discountPrice, images, colors, material, category, createdAt } =
     product;
   const soldOut = product.totalStock === 0;
@@ -77,9 +84,8 @@ export function ProductCard({
             type="button"
             onClick={() => onToggleWishlist(product._id)}
             aria-pressed={isWishlisted}
-            aria-label={
-              isWishlisted ? `Remove ${title} from wishlist` : `Save ${title} to wishlist`
-            }
+            // Toggle button: the label stays the same, aria-pressed says whether it's saved
+            aria-label={`Save ${title} to wishlist`}
             className="absolute top-2 right-2 z-10 grid size-9 place-items-center rounded-pill bg-paper/80 text-ink opacity-100 backdrop-blur transition-opacity hover:bg-paper data-[active=true]:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             data-active={isWishlisted}
           >

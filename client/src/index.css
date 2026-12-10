@@ -22,7 +22,7 @@
   --color-cream: #f3eee6; /* page sections, checkout background */
   --color-sand: #e7dccb; /* image placeholders, hover fills */
   --color-taupe: #d4bfa6; /* outer frames, dividers on cream */
-  --color-blush: #fce6e3; /* announcement bar */
+  --color-blush: #fce6e3; /* error alerts, soft highlights */
 
   /* Text and actions */
   --color-ink: #121110; /* primary text, primary buttons */
