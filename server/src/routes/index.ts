@@ -2,10 +2,12 @@
 // Every module router is mounted here. To add a module, add one line to `moduleRoutes`.
 import { Router } from 'express';
 import { AuthRoutes } from '../modules/auth/auth.routes';
+import { CartRoutes } from '../modules/cart/cart.routes';
 import { CategoryRoutes } from '../modules/category/category.routes';
 import { HealthRoutes } from '../modules/health/health.routes';
 import { ProductRoutes } from '../modules/product/product.routes';
 import { UploadRoutes } from '../modules/upload/upload.routes';
+import { WishlistRoutes } from '../modules/wishlist/wishlist.routes';
 
 const router = Router();
 
@@ -15,7 +17,8 @@ const moduleRoutes: { path: string; route: Router }[] = [
   { path: '/categories', route: CategoryRoutes },
   { path: '/products', route: ProductRoutes },
   { path: '/uploads', route: UploadRoutes },
-  // { path: '/cart', route: CartRoutes },          // WEB-6
+  { path: '/cart', route: CartRoutes },
+  { path: '/wishlist', route: WishlistRoutes },
 ];
 
 moduleRoutes.forEach(({ path, route }) => router.use(path, route));

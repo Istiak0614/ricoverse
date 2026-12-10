@@ -283,3 +283,70 @@ For the live search box. `q` must be 2–100 characters.
 ```
 
 Up to 6 products (best sellers first) and 4 categories.
+
+## Cart (WEB-6)
+
+The cart only stores **which variant and how many**. Every response is priced from the current product data, so sale prices and stock are always fresh. **Every cart endpoint returns the whole `Cart`**, so the client simply replaces its copy.
+
+`Cart`:
+
+```json
+{
+  "items": [
+    {
+      "productId": "674...",
+      "sku": "THE-COLUMN-DRESS-IVORY-M",
+      "title": "The Column Dress",
+      "slug": "the-column-dress",
+      "image": "https://res.cloudinary.com/.../dress-1.jpg",
+      "category": "Dresses",
+      "size": "M",
+      "color": "Ivory",
+      "colorHex": "#f3ede2",
+      "unitPrice": 6800,
+      "price": 8500,
+      "quantity": 2,
+      "requestedQuantity": 2,
+      "stock": 7,
+      "maxQuantity": 7,
+      "lineTotal": 13600,
+      "status": "ok"
+    }
+  ],
+  "itemCount": 2,
+  "subtotal": 13600,
+  "hasIssues": false
+}
+```
+
+| `status` | Meaning | Counted in totals |
+|---|---|---|
+| `ok` | Can be bought as is | yes |
+| `reduced` | Fewer left than asked for; `quantity` is what's available, `requestedQuantity` what was asked | yes |
+| `out_of_stock` | This size/colour sold out | no |
+| `unavailable` | Product removed or size/colour no longer exists | no |
+
+Limits: **10 per line** (`maxQuantity` = min(stock, 10)), **50 lines** per bag.
+
+| Method & path | Access | Body | Notes |
+|---|---|---|---|
+| `GET /cart` | signed in | — | Empty cart if none yet |
+| `POST /cart/items` | signed in | `{ productId, sku, quantity? = 1 }` | Adds to an existing line. 400 over 10 · 404 unknown item · 409 `"Only 2 left in Ivory / S"` or `"… is sold out"` |
+| `PATCH /cart/items/:productId/:sku` | signed in | `{ quantity }` (1–10) | Sets the quantity. 404 if not in bag · 409 over stock |
+| `DELETE /cart/items/:productId/:sku` | signed in | — | Removing a missing line is not an error |
+| `DELETE /cart` | signed in | — | Empty the bag |
+| `POST /cart/merge` | signed in | `{ items: [{ productId, sku, quantity }] }` | Call once after sign-in with the guest bag. Same variant → quantities added; capped at stock/10; invalid or sold-out items skipped |
+| `POST /cart/quote` | **public** | `{ items: [{ productId, sku, quantity }] }` | Prices a guest bag (stored in the browser). Nothing is saved |
+
+`sku` is case-insensitive. Line identity = `productId` + `sku` (SKUs are only unique within a product).
+
+## Wishlist (WEB-6)
+
+Add and remove are **idempotent** (saving twice keeps one copy, removing twice is fine) — safer than a toggle with double taps and optimistic updates.
+
+| Method & path | Access | Response `data` |
+|---|---|---|
+| `GET /wishlist` | signed in | `{ products: ProductSummary[], productIds: string[] }` — newest saved first, hidden products left out |
+| `GET /wishlist/ids` | signed in | `{ productIds: string[] }` — light call to fill the hearts on product cards |
+| `PUT /wishlist/:productId` | signed in | `{ productIds }` · 404 if the product doesn't exist · 400 over 200 saved |
+| `DELETE /wishlist/:productId` | signed in | `{ productIds }` |

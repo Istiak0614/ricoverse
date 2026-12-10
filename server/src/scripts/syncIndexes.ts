@@ -11,9 +11,11 @@
 // Then it drops indexes the models no longer define and creates the new ones. Safe to run again.
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db';
+import { Cart } from '../modules/cart/cart.model';
 import { Category } from '../modules/category/category.model';
 import { Product } from '../modules/product/product.model';
 import { User } from '../modules/user/user.model';
+import { Wishlist } from '../modules/wishlist/wishlist.model';
 import { normalizeBdPhone } from '../utils/phone';
 
 type RawUser = { _id: mongoose.Types.ObjectId; email?: string; phone?: string; createdAt?: Date };
@@ -72,7 +74,9 @@ const run = async () => {
   await connectDB();
   const usersOk = await cleanUserPhones();
 
-  for (const model of usersOk ? [User, Category, Product] : [Category, Product]) {
+  for (const model of usersOk
+    ? [User, Category, Product, Cart, Wishlist]
+    : [Category, Product, Cart, Wishlist]) {
     const dropped = await model.syncIndexes();
     console.info(
       `${model.modelName}: indexes in sync${dropped.length ? ` (removed old: ${dropped.join(', ')})` : ''}`,
