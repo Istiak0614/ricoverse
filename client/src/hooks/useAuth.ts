@@ -60,10 +60,12 @@ export const useLogout = () => {
   return useMutation({
     mutationFn: authApi.logout,
     // Sign out locally even if the request fails (e.g. offline)
-    onSettled: (_data, error) => {
+    onSettled: async (_data, error) => {
+      // Leave protected pages first (rendered at once with flushSync), or their guard
+      // would see the signed-out state and send us to /login instead of home
+      await navigate('/', { replace: true, flushSync: true });
       clearAuth();
-      queryClient.clear(); // drop any cached private data (orders, cart...)
-      navigate('/', { replace: true });
+      queryClient.clear(); // drop any cached private data (orders, cart, wishlist...)
       if (error) toast.error(getErrorMessage(error));
       else toast.success('You have been signed out');
     },

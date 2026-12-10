@@ -8,7 +8,9 @@ import { Link } from 'react-router';
 import { HeaderAccount } from '@/components/auth/HeaderAccount';
 import { Logo } from '@/components/Logo';
 import { IconButton } from '@/components/ui/IconButton';
+import { useCart } from '@/hooks/useCart';
 import { useSearchSuggestions } from '@/hooks/useProducts';
+import { useWishlistIds } from '@/hooks/useWishlist';
 import { cn } from '@/lib/cn';
 import { useUiStore } from '@/store/uiStore';
 import { BagDrawer } from './BagDrawer';
@@ -16,14 +18,7 @@ import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
 import { SearchDialog } from './SearchDialog';
 
-interface HeaderProps {
-  /** Wired to the cart store in WEB-6 */
-  bagCount?: number;
-  /** Wired to the wishlist in WEB-6 */
-  wishlistCount?: number;
-}
-
-export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   // In a store so "Add to bag" on the product page can open the drawer too
@@ -34,6 +29,9 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('');
   // Live suggestions from the API (debounced inside the hook)
   const suggestions = useSearchSuggestions(searchQuery);
+  const bag = useCart();
+  const bagCount = bag.cart?.itemCount ?? 0;
+  const wishlistCount = useWishlistIds().length;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -117,7 +115,15 @@ export function Header({ bagCount = 0, wishlistCount = 0 }: HeaderProps) {
         suggestions={suggestions.data}
         isLoadingSuggestions={suggestions.isLoading}
       />
-      <BagDrawer open={bagOpen} onClose={closeBag} />
+      <BagDrawer
+        open={bagOpen}
+        onClose={closeBag}
+        cart={bag.cart}
+        isLoading={bag.isLoading}
+        isUpdating={bag.isUpdating}
+        onQuantityChange={bag.setQuantity}
+        onRemove={bag.removeLine}
+      />
     </header>
   );
 }
