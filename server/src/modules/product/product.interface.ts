@@ -38,6 +38,8 @@ export interface IProduct {
   ratingCount: number;
   /** Increased when an order is placed (WEB-7) — drives "popular" sorting */
   soldCount: number;
+  /** Goes up on every stock change. Orders only change stock if it hasn't moved (see product.stock.ts) */
+  stockVersion: number;
   isFeatured: boolean;
   /** false = hidden from the shop (soft delete) */
   isActive: boolean;

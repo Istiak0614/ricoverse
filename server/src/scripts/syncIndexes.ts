@@ -13,6 +13,7 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/db';
 import { Cart } from '../modules/cart/cart.model';
 import { Category } from '../modules/category/category.model';
+import { Order } from '../modules/order/order.model';
 import { Product } from '../modules/product/product.model';
 import { User } from '../modules/user/user.model';
 import { Wishlist } from '../modules/wishlist/wishlist.model';
@@ -75,8 +76,8 @@ const run = async () => {
   const usersOk = await cleanUserPhones();
 
   for (const model of usersOk
-    ? [User, Category, Product, Cart, Wishlist]
-    : [Category, Product, Cart, Wishlist]) {
+    ? [User, Category, Product, Cart, Wishlist, Order]
+    : [Category, Product, Cart, Wishlist, Order]) {
     const dropped = await model.syncIndexes();
     console.info(
       `${model.modelName}: indexes in sync${dropped.length ? ` (removed old: ${dropped.join(', ')})` : ''}`,

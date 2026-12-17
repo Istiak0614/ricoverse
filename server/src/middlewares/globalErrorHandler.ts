@@ -120,6 +120,7 @@ export const globalErrorHandler: ErrorRequestHandler = (err, _req, res, _next) =
   res.status(statusCode).json({
     success: false,
     message,
+    ...(err instanceof AppError && err.code && { code: err.code }),
     errorSources,
     ...(!config.isProduction && err instanceof Error && { stack: err.stack }),
   });

@@ -2,8 +2,21 @@
 import bcrypt from 'bcryptjs';
 import { Schema, model } from 'mongoose';
 import { config } from '../../config';
-import { USER_ROLE, USER_ROLES } from './user.constant';
-import type { IUser, IUserMethods, UserModel } from './user.interface';
+import { ADDRESS_LABELS, USER_ROLE, USER_ROLES } from './user.constant';
+import type { IAddress, IUser, IUserMethods, UserModel } from './user.interface';
+
+const addressSchema = new Schema<IAddress>(
+  {
+    label: { type: String, enum: ADDRESS_LABELS, default: 'Home' },
+    fullName: { type: String, required: true, trim: true, maxlength: 60 },
+    phone: { type: String, required: true, match: /^01[3-9]\d{8}$/ },
+    district: { type: String, required: true, trim: true },
+    area: { type: String, required: true, trim: true, maxlength: 60 },
+    addressLine: { type: String, required: true, trim: true, maxlength: 160 },
+    isDefault: { type: Boolean, default: false },
+  },
+  { _id: true },
+);
 
 const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
@@ -20,6 +33,8 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
     avatar: { type: String },
     isBlocked: { type: Boolean, default: false },
     passwordChangedAt: { type: Date, select: false },
+    // Saved delivery addresses — only loaded by the address and order services
+    addresses: { type: [addressSchema], default: [], select: false },
   },
   {
     timestamps: true,
@@ -28,6 +43,7 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
       transform: (_doc, ret: Record<string, unknown>) => {
         delete ret.password;
         delete ret.passwordChangedAt;
+        delete ret.addresses;
         return ret;
       },
     },
