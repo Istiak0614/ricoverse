@@ -17,8 +17,9 @@ export function AccountLayout() {
           <h1 className="mt-2 text-4xl">Hello, {(user && getFirstName(user)) ?? 'there'}.</h1>
         </header>
 
-        <div className="grid gap-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
-          <nav aria-label="Account">
+        {/* grid-cols-1 (= minmax(0, 1fr)) lets the tab row scroll on phones instead of widening the page */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
+          <nav aria-label="Account" className="min-w-0">
             <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">
               {accountNav.map((item) => (
                 <li key={item.href} className="shrink-0">

@@ -94,5 +94,11 @@ export const getFieldErrors = (error: unknown): ApiErrorSource[] => {
   return (data?.errorSources ?? []).filter((e) => e.path);
 };
 
+/** The `code` of an API error, e.g. "TOTAL_CHANGED" */
+export const getErrorCode = (error: unknown): string | undefined =>
+  error instanceof AxiosError
+    ? (error.response?.data as Partial<ApiErrorResponse> | undefined)?.code
+    : undefined;
+
 export const getErrorStatus = (error: unknown): number | undefined =>
   error instanceof AxiosError ? error.response?.status : undefined;

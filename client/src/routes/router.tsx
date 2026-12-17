@@ -5,7 +5,8 @@
 //
 //   RootRoute (scroll, titles, announcements)
 //   ├ MainLayout ─ public shop pages
-//   │            └ RequireAuth ─ AccountLayout ─ /account/*
+//   │            └ RequireAuth ─ /checkout, /checkout/success/:orderNumber
+//   │                          └ AccountLayout ─ /account/* (orders, orders/:orderNumber…)
 //   ├ RequireAuth(admin) ─ AdminLayout ─ /admin/*      (own layout, no shop header)
 //   └ GuestOnly ─ AuthLayout ─ /login, /register
 import { createBrowserRouter, type RouteObject } from 'react-router';
@@ -66,7 +67,6 @@ export const router = createBrowserRouter([
             handle: title('Your bag'),
             lazy: async () => ({ Component: (await import('@/pages/CartPage')).CartPage }),
           },
-          comingSoon('checkout', 'Checkout', 'WEB-7 (Checkout & Orders)'),
           {
             path: 'product/:slug',
             handle: { title: 'Product', dynamicTitle: true } satisfies RouteHandle,
@@ -78,6 +78,20 @@ export const router = createBrowserRouter([
             element: <RequireAuth />,
             children: [
               {
+                path: 'checkout',
+                handle: title('Checkout'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/CheckoutPage')).CheckoutPage,
+                }),
+              },
+              {
+                path: 'checkout/success/:orderNumber',
+                handle: title('Thank you'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/OrderSuccessPage')).OrderSuccessPage,
+                }),
+              },
+              {
                 path: 'account',
                 element: <AccountLayout />,
                 handle: title('My account'),
@@ -88,7 +102,20 @@ export const router = createBrowserRouter([
                       Component: (await import('@/pages/account/AccountPage')).AccountPage,
                     }),
                   },
-                  comingSoon('orders', 'Orders', 'WEB-7 (Checkout & Orders)'),
+                  {
+                    path: 'orders',
+                    handle: title('Orders'),
+                    lazy: async () => ({
+                      Component: (await import('@/pages/account/OrdersPage')).OrdersPage,
+                    }),
+                  },
+                  {
+                    path: 'orders/:orderNumber',
+                    handle: { title: 'Order', dynamicTitle: true } satisfies RouteHandle,
+                    lazy: async () => ({
+                      Component: (await import('@/pages/account/OrderDetailPage')).OrderDetailPage,
+                    }),
+                  },
                   {
                     path: 'wishlist',
                     handle: title('Wishlist'),
