@@ -350,3 +350,71 @@ Add and remove are **idempotent** (saving twice keeps one copy, removing twice i
 | `GET /wishlist/ids` | signed in | `{ productIds: string[] }` — light call to fill the hearts on product cards |
 | `PUT /wishlist/:productId` | signed in | `{ productIds }` · 404 if the product doesn't exist · 400 over 200 saved |
 | `DELETE /wishlist/:productId` | signed in | `{ productIds }` |
+
+## Addresses (WEB-7)
+
+Saved delivery addresses, max **5** per customer. Exactly one is the default (the first one added automatically). Lists are returned **default first**.
+
+`Address`: `{ _id, label: "Home"|"Office"|"Other", fullName, phone: "01XXXXXXXXX", district, area, addressLine, isDefault }`
+
+`district` must be one of the 64 districts (`server/src/constants/bdDistricts.ts` = `client/src/lib/bdDistricts.ts`). Phone accepts any common format and is stored as `01XXXXXXXXX`.
+
+| Method & path | Access | Body | Response `data` |
+|---|---|---|---|
+| `GET /users/me/addresses` | signed in | — | `Address[]` |
+| `POST /users/me/addresses` | signed in | address fields (+ `isDefault?`) | `{ address, addresses }` · 400 when 5 already saved |
+| `PATCH /users/me/addresses/:id` | signed in | any address fields | `Address[]` (only sent fields change) |
+| `PATCH /users/me/addresses/:id/default` | signed in | — | `Address[]` |
+| `DELETE /users/me/addresses/:id` | signed in | — | `Address[]` (if the default is removed, the next becomes default) |
+
+## Orders (WEB-7)
+
+### Delivery & payment rules
+
+| Method | Inside Dhaka (district = Dhaka) | Outside Dhaka |
+|---|---|---|
+| Standard | ৳70, 1–2 days — **free from ৳3,000** | ৳130, 3–5 days |
+| Express | ৳150, same or next day | not offered |
+
+Payment: `cod` (cash on delivery) is on. `sslcommerz` (pay online) is listed but `enabled: false` until WEB-8.
+All rules live in `server/src/modules/order/order.constant.ts`.
+
+`GET /orders/checkout-options` (public) → `{ shippingMethods: [{ id, label, fee: {inside_dhaka?, outside_dhaka?}, eta: {...}, freeFrom?: {...} }], paymentMethods: [{ id, label, description, enabled }] }`
+
+### Place an order — `POST /orders` (signed in)
+
+```json
+{
+  "checkoutId": "8d0c6f2e-…",            // crypto.randomUUID(), one per checkout visit
+  "addressId": "675…",                   // a saved address …
+  "address": { "fullName": "…", "phone": "…", "district": "…", "area": "…", "addressLine": "…", "label": "Home" },  // … OR a new one
+  "saveAddress": true,                   // save the new address (default true)
+  "shippingMethod": "standard",          // standard | express
+  "paymentMethod": "cod",                // cod | sslcommerz
+  "note": "Call before coming",          // optional, max 300
+  "expectedTotal": 3270                  // the total the customer saw
+}
+```
+
+The server ignores prices from the browser. It takes the items from the customer's **saved cart**, prices them now, works out the delivery fee, and checks `expectedTotal`. Stock is held for all items or none, then the order is saved, the cart is emptied and a new address is saved.
+
+| Result | Status | `code` |
+|---|---|---|
+| Order placed | **201** + `Order` | — |
+| Same `checkoutId` again (double click / retry) | **200** + the same `Order` | — |
+| Bag is empty | 400 | `CART_EMPTY` |
+| A line is reduced / sold out / unavailable, or sold out while placing | 409 | `CART_CHANGED` → send the customer to review the bag |
+| Server total ≠ `expectedTotal` | 409 | `TOTAL_CHANGED` → refresh the summary, ask to confirm again |
+| Express outside Dhaka · online payment not yet on | 400 | — |
+
+`Order`: `{ _id, orderNumber: "RV-261210-K7QF", items: [{ product, sku, title, slug, image, category, size, color, unitPrice, price, quantity, lineTotal }], shippingAddress, shippingZone, shippingMethod, subtotal, shippingFee, discount, total, paymentMethod, paymentStatus: "unpaid"|"pending"|"paid"|"failed"|"refunded", orderStatus: "pending"|"processing"|"shipped"|"delivered"|"cancelled", statusHistory: [{ status, note, at }], note, cancelReason, createdAt, updatedAt }`
+
+### Customer's orders
+
+| Method & path | Access | Notes |
+|---|---|---|
+| `GET /orders/my?page=1&limit=10` | signed in | Newest first. Items: `{ _id, orderNumber, total, orderStatus, paymentStatus, paymentMethod, createdAt, itemCount, preview: [{ title, image, category, productId }] }` + `meta` |
+| `GET /orders/my/:orderNumber` | signed in | Full `Order`. Another customer's number → 404 |
+| `PATCH /orders/my/:orderNumber/cancel` | signed in | Body `{ reason? }`. Only while `pending` and not paid; stock is given back. Cancelling twice is harmless. Otherwise 400 |
+
+Errors can now carry a `code` field next to `message` (see the tables above).

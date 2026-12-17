@@ -40,6 +40,8 @@ const productSchema = new Schema<IProduct>(
     ratingAvg: { type: Number, default: 0, min: 0, max: 5 },
     ratingCount: { type: Number, default: 0, min: 0 },
     soldCount: { type: Number, default: 0, min: 0 },
+    // Concurrency guard for stock changes — never set this by hand
+    stockVersion: { type: Number, default: 0, select: false },
     isFeatured: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
   },
@@ -50,6 +52,9 @@ const productSchema = new Schema<IProduct>(
 productSchema.pre('validate', function () {
   this.finalPrice = this.discountPrice ?? this.price;
   this.totalStock = this.variants.reduce((sum, v) => sum + v.stock, 0);
+  // An edit to sizes/stock makes any order that is reserving stock right now re-read the product
+  // (stockVersion isn't loaded with the document, so use a fresh value that can't repeat)
+  if (!this.isNew && this.isModified('variants')) this.stockVersion = Date.now();
 });
 
 // Indexes for the shop's filters and sorts
