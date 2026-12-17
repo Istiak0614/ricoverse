@@ -22,5 +22,7 @@ export interface ApiErrorSource {
 export interface ApiErrorResponse {
   success: false;
   message: string;
+  /** Machine-readable reason, e.g. "CART_CHANGED" (see docs/api-contract.md) */
+  code?: string;
   errorSources: ApiErrorSource[];
 }
