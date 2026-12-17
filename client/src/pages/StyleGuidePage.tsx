@@ -27,7 +27,19 @@ import {
   type SelectedFilters,
 } from '@/components/shop/FilterPanel';
 import { formatPrice } from '@/lib/formatPrice';
+import { toast } from 'sonner';
 import { mockCart } from '@/mocks/cart';
+import {
+  mockAddresses,
+  mockCancelledOrder,
+  mockCheckoutCart,
+  mockCheckoutOptions,
+  mockOrder,
+  mockShippedOrder,
+} from '@/mocks/orders';
+import { CheckoutView } from '@/components/checkout/CheckoutView';
+import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
+import { OrderTimeline } from '@/components/orders/OrderTimeline';
 import { mockFilterOptions } from '@/mocks/products';
 import type { Cart, CartLine } from '@/types/cart';
 
@@ -323,6 +335,35 @@ export function StyleGuidePage() {
 
         <Section id="cart" title="Bag lines, summary and drawer (mock data)">
           <CartDemo />
+        </Section>
+
+        <Section id="orders" title="Order status and tracking (mock data)">
+          <div className="grid gap-6 md:grid-cols-3">
+            {[mockOrder, mockShippedOrder, mockCancelledOrder].map((order) => (
+              <div key={order._id} className="space-y-4 bg-paper p-5">
+                <OrderStatusBadge status={order.orderStatus} />
+                <OrderTimeline order={order} />
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="checkout" title="Checkout (mock data, nothing is sent)">
+          <div className="-mx-5 bg-cream/40 sm:-mx-8">
+            <CheckoutView
+              cart={mockCheckoutCart}
+              options={mockCheckoutOptions}
+              addresses={mockAddresses}
+              onPlaceOrder={(values) =>
+                toast.success(
+                  `Would place order: ${values.shippingMethod}, ${values.paymentMethod}`,
+                  {
+                    description: `Total ৳${values.expectedTotal.toLocaleString('en-US')}`,
+                  },
+                )
+              }
+            />
+          </div>
         </Section>
 
         <Section id="feedback" title="Accordion, pagination, skeleton, empty state">
