@@ -36,6 +36,9 @@ interface CheckoutViewProps {
   error?: ReactNode;
   /** Name/phone to pre-fill a first address */
   defaults?: { fullName?: string; phone?: string };
+  /** Promo code (WEB-11): the field, and the discount it gives */
+  couponSlot?: ReactNode;
+  coupon?: { code: string; discount: number } | null;
 }
 
 const MAX_ADDRESSES = 5;
@@ -61,6 +64,8 @@ export function CheckoutView({
   isPlacing,
   error,
   defaults,
+  couponSlot,
+  coupon,
 }: CheckoutViewProps) {
   const formId = useId();
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
@@ -110,7 +115,7 @@ export function CheckoutView({
     onPlaceOrder({
       ...values,
       shippingFee: shippingFee ?? 0,
-      expectedTotal: cart.subtotal + (shippingFee ?? 0),
+      expectedTotal: cart.subtotal + (shippingFee ?? 0) - (coupon?.discount ?? 0),
     }),
   );
 
@@ -216,6 +221,9 @@ export function CheckoutView({
           <CheckoutSummary
             cart={cart}
             shippingFee={shippingFee}
+            discount={coupon?.discount ?? 0}
+            couponCode={coupon?.code}
+            couponSlot={couponSlot}
             isPlacing={isPlacing}
             formId={formId}
             online={paymentMethod === 'sslcommerz'}

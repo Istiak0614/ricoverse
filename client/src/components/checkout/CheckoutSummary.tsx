@@ -1,6 +1,7 @@
 // client/src/components/checkout/CheckoutSummary.tsx
 // Right-hand column of checkout: what's in the bag, the money, and the Place order button.
 import { Lock } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ProductImage } from '@/components/product/ProductImage';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +19,10 @@ interface CheckoutSummaryProps {
   formId: string;
   /** "Place order" (cash on delivery) or "Continue to payment" (online) */
   online?: boolean;
+  /** Promo code field (WEB-11) */
+  couponSlot?: ReactNode;
+  /** Code shown next to the discount, e.g. WELCOME10 */
+  couponCode?: string;
 }
 
 export function CheckoutSummary({
@@ -27,6 +32,8 @@ export function CheckoutSummary({
   isPlacing,
   formId,
   online,
+  couponSlot,
+  couponCode,
 }: CheckoutSummaryProps) {
   const total = cart.subtotal + (shippingFee ?? 0) - discount;
 
@@ -58,6 +65,8 @@ export function CheckoutSummary({
         ))}
       </ul>
 
+      {couponSlot && <div className="border-t border-line pt-5">{couponSlot}</div>}
+
       <dl className="space-y-2 border-t border-line pt-5 text-sm">
         <div className="flex justify-between">
           <dt className="text-ink-soft">Subtotal</dt>
@@ -77,7 +86,7 @@ export function CheckoutSummary({
         </div>
         {discount > 0 && (
           <div className="flex justify-between text-success">
-            <dt>Discount</dt>
+            <dt>Discount{couponCode && <span className="font-mono"> ({couponCode})</span>}</dt>
             <dd className="font-mono">−{formatPrice(discount)}</dd>
           </div>
         )}

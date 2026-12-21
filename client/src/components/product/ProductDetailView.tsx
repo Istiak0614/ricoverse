@@ -2,7 +2,7 @@
 // The whole product page as props, so it runs on mock data (Frontend) or the API (Integration).
 // `onAddToBag` receives the chosen variant and quantity. The heart uses WishlistContext.
 import { Check, Heart, Truck } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Accordion, AccordionItem } from '@/components/ui/Accordion';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
@@ -27,6 +27,8 @@ import { ColorPicker, QuantityStepper, SizePicker } from './VariantPickers';
 interface ProductDetailViewProps {
   product: Product;
   related?: ProductSummary[];
+  /** The reviews section */
+  reviews?: ReactNode;
   isRelatedLoading?: boolean;
   onAddToBag: (variant: ProductVariant, quantity: number) => void | Promise<void>;
   isAdding?: boolean;
@@ -37,6 +39,7 @@ const LOW_STOCK = 3;
 export function ProductDetailView({
   product,
   related = [],
+  reviews,
   isRelatedLoading,
   onAddToBag,
   isAdding,
@@ -99,8 +102,17 @@ export function ProductDetailView({
 
         <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
           <h1 className="text-4xl leading-tight">{product.title}</h1>
-          {product.ratingCount > 0 && (
-            <Rating value={product.ratingAvg} count={product.ratingCount} className="mt-3" />
+          {product.ratingCount > 0 ? (
+            <a href="#reviews" className="mt-3 inline-block hover:opacity-80">
+              <Rating value={product.ratingAvg} count={product.ratingCount} />
+            </a>
+          ) : (
+            <a
+              href="#reviews"
+              className="mt-3 inline-block text-xs text-muted underline underline-offset-4"
+            >
+              No reviews yet
+            </a>
           )}
 
           <p className="mt-4 flex items-baseline gap-3 font-mono text-2xl">
@@ -206,6 +218,9 @@ export function ProductDetailView({
           </Accordion>
         </div>
       </div>
+
+      {/* Reviews (WEB-10) — passed in by ProductPage */}
+      {reviews}
 
       {(isRelatedLoading || related.length > 0) && (
         <section aria-labelledby="related-heading" className="mt-20 border-t border-line pt-12">

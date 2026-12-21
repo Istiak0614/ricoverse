@@ -85,7 +85,7 @@ export function OrderDetailView({ order, onCancel, isCancelling, payment }: Orde
         <h3 id="order-items" className={heading}>
           Items
         </h3>
-        <OrderItemsList items={order.items} />
+        <OrderItemsList items={order.items} reviewable={order.orderStatus === 'delivered'} />
         <div className="mt-6 border-t border-line pt-5 md:ml-auto md:max-w-xs">
           <OrderTotals order={order} />
         </div>
