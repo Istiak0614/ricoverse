@@ -186,6 +186,7 @@ export function CheckoutView({
                 methods={options.paymentMethods}
                 value={paymentMethod}
                 onChange={(m) => setValue('paymentMethod', m)}
+                timeoutMinutes={options.paymentTimeoutMinutes}
               />
               <div className="mt-6 space-y-1.5">
                 <label
@@ -217,6 +218,7 @@ export function CheckoutView({
             shippingFee={shippingFee}
             isPlacing={isPlacing}
             formId={formId}
+            online={paymentMethod === 'sslcommerz'}
           />
         </aside>
       </div>

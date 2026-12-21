@@ -33,9 +33,10 @@ export const mockCheckoutOptions: CheckoutOptions = {
       id: 'sslcommerz',
       label: 'Pay online',
       description: 'bKash, Nagad, Rocket or card, securely through SSLCommerz.',
-      enabled: false,
+      enabled: true,
     },
   ],
+  paymentTimeoutMinutes: 30,
 };
 
 export const mockAddresses: Address[] = [
@@ -125,4 +126,13 @@ export const mockCancelledOrder: Order = {
     { status: 'pending', at: '2026-12-01T08:00:00.000Z' },
     { status: 'cancelled', at: '2026-12-01T08:20:00.000Z' },
   ],
+};
+
+/** An online order whose payment didn't go through (WEB-8) */
+export const mockUnpaidOnlineOrder: Order = {
+  ...mockOrder,
+  _id: 'o4',
+  orderNumber: 'RV-261218-P4YN',
+  paymentMethod: 'sslcommerz',
+  paymentStatus: 'failed',
 };

@@ -30,7 +30,12 @@ export interface PaymentMethodOption {
 export interface CheckoutOptions {
   shippingMethods: ShippingMethodOption[];
   paymentMethods: PaymentMethodOption[];
+  /** Online payments must be completed within this many minutes (WEB-8) */
+  paymentTimeoutMinutes?: number;
 }
+
+/** Where the customer lands after SSLCommerz: /checkout/payment/:orderNumber?status=… */
+export type PaymentOutcome = 'paid' | 'failed' | 'cancelled' | 'pending';
 
 export interface OrderItem {
   product: string;
@@ -83,6 +88,14 @@ export interface OrderListItem extends Pick<
 > {
   itemCount: number;
   preview: { title: string; image: string | null; category: string; productId: string }[];
+}
+
+/** Answer of POST /orders — for online payment it also says where to send the browser */
+export interface PlacedOrder extends Order {
+  /** SSLCommerz payment page */
+  gatewayUrl?: string;
+  /** The order was placed but the gateway couldn't be reached */
+  paymentError?: string;
 }
 
 /** Body of POST /orders */

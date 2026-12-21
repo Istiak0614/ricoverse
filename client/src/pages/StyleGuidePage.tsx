@@ -36,7 +36,9 @@ import {
   mockCheckoutOptions,
   mockOrder,
   mockShippedOrder,
+  mockUnpaidOnlineOrder,
 } from '@/mocks/orders';
+import { PaymentResultView } from '@/components/orders/PaymentResultView';
 import { CheckoutView } from '@/components/checkout/CheckoutView';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { OrderTimeline } from '@/components/orders/OrderTimeline';
@@ -343,6 +345,25 @@ export function StyleGuidePage() {
               <div key={order._id} className="space-y-4 bg-paper p-5">
                 <OrderStatusBadge status={order.orderStatus} />
                 <OrderTimeline order={order} />
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="payment" title="Online payment results (mock data)">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {(['failed', 'pending'] as const).map((outcome) => (
+              <div key={outcome} className="-mx-5 bg-paper sm:mx-0">
+                <PaymentResultView
+                  order={{
+                    ...mockUnpaidOnlineOrder,
+                    paymentStatus: outcome === 'pending' ? 'pending' : 'failed',
+                  }}
+                  outcome={outcome}
+                  minutesLeft={24}
+                  onPayNow={() => toast('Would go to SSLCommerz')}
+                  onSwitchToCod={() => toast('Would switch to cash on delivery')}
+                />
               </div>
             ))}
           </div>

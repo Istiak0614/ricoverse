@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { formatDateTime } from '@/lib/formatDate';
-import { canCustomerCancel } from '@/lib/orderStatus';
+import { canCustomerCancel, needsOnlinePayment } from '@/lib/orderStatus';
 import type { Order } from '@/types/order';
 import { OrderItemsList } from './OrderItemsList';
+import { PaymentDuePanel, type PaymentDuePanelProps } from './PaymentDuePanel';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import { OrderTimeline } from './OrderTimeline';
 import { OrderTotals } from './OrderTotals';
@@ -26,17 +27,20 @@ interface OrderDetailViewProps {
   order: Order;
   onCancel?: (reason: string) => void;
   isCancelling?: boolean;
+  /** Online orders that still need paying (WEB-8) */
+  payment?: Omit<PaymentDuePanelProps, 'order'>;
 }
 
 const heading = 'mb-4 font-mono text-eyebrow tracking-[0.14em] uppercase';
 
-export function OrderDetailView({ order, onCancel, isCancelling }: OrderDetailViewProps) {
+export function OrderDetailView({ order, onCancel, isCancelling, payment }: OrderDetailViewProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [reason, setReason] = useState(CANCEL_REASONS[0]);
   const cancellable = onCancel && canCustomerCancel(order);
 
   return (
     <div className="space-y-6">
+      {payment && needsOnlinePayment(order) && <PaymentDuePanel order={order} {...payment} />}
       <section aria-labelledby="order-heading" className="bg-paper p-6 sm:p-8">
         <Link
           to="/account/orders"
