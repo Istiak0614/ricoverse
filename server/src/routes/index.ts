@@ -6,6 +6,7 @@ import { CartRoutes } from '../modules/cart/cart.routes';
 import { CategoryRoutes } from '../modules/category/category.routes';
 import { HealthRoutes } from '../modules/health/health.routes';
 import { OrderRoutes } from '../modules/order/order.routes';
+import { PaymentRoutes } from '../modules/payment/payment.routes';
 import { ProductRoutes } from '../modules/product/product.routes';
 import { UploadRoutes } from '../modules/upload/upload.routes';
 import { UserRoutes } from '../modules/user/user.routes';
@@ -23,6 +24,7 @@ const moduleRoutes: { path: string; route: Router }[] = [
   { path: '/wishlist', route: WishlistRoutes },
   { path: '/users', route: UserRoutes },
   { path: '/orders', route: OrderRoutes },
+  { path: '/payments', route: PaymentRoutes },
 ];
 
 moduleRoutes.forEach(({ path, route }) => router.use(path, route));

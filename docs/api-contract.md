@@ -418,3 +418,41 @@ The server ignores prices from the browser. It takes the items from the customer
 | `PATCH /orders/my/:orderNumber/cancel` | signed in | Body `{ reason? }`. Only while `pending` and not paid; stock is given back. Cancelling twice is harmless. Otherwise 400 |
 
 Errors can now carry a `code` field next to `message` (see the tables above).
+
+## Payments — SSLCommerz (WEB-8)
+
+Online payment is **on only when** `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD` are set (see `server/.env.example`). `GET /orders/checkout-options` then returns `sslcommerz` with `enabled: true`, plus `paymentTimeoutMinutes` (default 30).
+
+### Flow
+
+1. `POST /orders` with `paymentMethod: "sslcommerz"` → the order is created (`paymentStatus: "pending"`, stock held) **and** an SSLCommerz session is started. The response `data` is the `Order` plus:
+   - `gatewayUrl` → send the browser there (`window.location.assign(gatewayUrl)`), or
+   - `paymentError` → the gateway couldn't be reached; show the "payment didn't go through" page with a retry button.
+2. The customer pays on SSLCommerz. SSLCommerz posts back to the API (`success` / `fail` / `cancel`). The API settles the payment and **redirects the browser (303)** to
+   `{CLIENT_URL}/checkout/payment/:orderNumber?status=paid|failed|cancelled|pending`
+3. SSLCommerz's server also calls `ipn` (needs a public `SERVER_URL` — not reachable on localhost; the success return settles it anyway).
+4. Unpaid online orders are **cancelled automatically** after `PAYMENT_TIMEOUT_MINUTES` since the last payment attempt; SSLCommerz is asked one last time before cancelling. Stock goes back on sale.
+
+An order becomes `paid` **only** when SSLCommerz's validation service confirms the `val_id` for this exact `tran_id`, in BDT, for the full amount. Posted form data is never trusted. A payment that arrives for an already-cancelled order is recorded with `needsReview: true` (refund needed, WEB-12 admin).
+
+| Method & path | Access | Body | Result |
+|---|---|---|---|
+| `POST /payments/sslcommerz/init` | signed in | `{ orderNumber }` | `{ gatewayUrl, tranId }` — retry paying a pending/failed online order. 400 if COD, already paid or not pending · `TOO_MANY_ATTEMPTS` after 5 tries · 502 `GATEWAY_ERROR` |
+| `PATCH /orders/my/:orderNumber/payment-method` | signed in | `{ paymentMethod: "cod" }` | `Order` — switch an unpaid online order to cash on delivery (stops the timeout) |
+| `POST /payments/sslcommerz/success` · `/fail` · `/cancel` | SSLCommerz (browser) | SSLCommerz form | 303 redirect to the result page |
+| `POST /payments/sslcommerz/ipn` | SSLCommerz (server) | SSLCommerz form | `{ success, outcome }` |
+
+`tran_id` = `orderNumber-attempt`, e.g. `RV-261218-K7QF-1`, `-2` for a retry. Every attempt is a `Payment` document (status `initiated|paid|failed|cancelled|expired`, gateway events log).
+
+### Local testing without an SSLCommerz account
+
+```
+cd server
+npm run fake:sslcommerz      # fake gateway on http://localhost:5050
+# server/.env:
+SSLCOMMERZ_STORE_ID=fake
+SSLCOMMERZ_STORE_PASSWORD=fake
+SSLCOMMERZ_BASE_URL=http://localhost:5050
+```
+
+The fake payment page has buttons: Pay · Pay ৳1 less (must be rejected) · Fail · Cancel.

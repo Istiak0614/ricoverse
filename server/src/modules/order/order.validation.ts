@@ -48,6 +48,10 @@ export const OrderValidation = {
     }),
   }),
   orderNumber: z.object({ params: orderNumberParam }),
+  paymentMethod: z.object({
+    params: orderNumberParam,
+    body: z.object({ paymentMethod: z.literal('cod', 'Only cash on delivery can be chosen here') }),
+  }),
   cancel: z.object({
     params: orderNumberParam,
     body: z.object({ reason: z.string().trim().max(200).optional() }).default({}),
