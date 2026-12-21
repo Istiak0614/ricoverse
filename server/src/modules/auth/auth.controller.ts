@@ -18,7 +18,7 @@ const refreshCookieOptions: CookieOptions = {
   path: '/api/v1/auth', // only sent to auth routes
 };
 
-const setRefreshCookie = (res: Response, token: string) => {
+export const setRefreshCookie = (res: Response, token: string) => {
   res.cookie(REFRESH_COOKIE, token, { ...refreshCookieOptions, maxAge: SEVEN_DAYS_MS });
 };
 

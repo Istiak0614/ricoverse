@@ -13,9 +13,11 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/db';
 import { Cart } from '../modules/cart/cart.model';
 import { Category } from '../modules/category/category.model';
+import { Coupon } from '../modules/coupon/coupon.model';
 import { Order } from '../modules/order/order.model';
 import { Payment } from '../modules/payment/payment.model';
 import { Product } from '../modules/product/product.model';
+import { Review } from '../modules/review/review.model';
 import { User } from '../modules/user/user.model';
 import { Wishlist } from '../modules/wishlist/wishlist.model';
 import { normalizeBdPhone } from '../utils/phone';
@@ -77,8 +79,8 @@ const run = async () => {
   const usersOk = await cleanUserPhones();
 
   for (const model of usersOk
-    ? [User, Category, Product, Cart, Wishlist, Order, Payment]
-    : [Category, Product, Cart, Wishlist, Order, Payment]) {
+    ? [User, Category, Product, Cart, Wishlist, Order, Payment, Review, Coupon]
+    : [Category, Product, Cart, Wishlist, Order, Payment, Review, Coupon]) {
     const dropped = await model.syncIndexes();
     console.info(
       `${model.modelName}: indexes in sync${dropped.length ? ` (removed old: ${dropped.join(', ')})` : ''}`,

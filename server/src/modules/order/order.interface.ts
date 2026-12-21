@@ -49,6 +49,8 @@ export interface IOrder {
   subtotal: number;
   shippingFee: number;
   discount: number;
+  /** Promo code used (WEB-11); `discount` above is what it took off */
+  coupon?: { code: string; discount: number };
   total: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;

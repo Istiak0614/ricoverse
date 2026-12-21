@@ -456,3 +456,40 @@ SSLCOMMERZ_BASE_URL=http://localhost:5050
 ```
 
 The fake payment page has buttons: Pay · Pay ৳1 less (must be rejected) · Fail · Cancel.
+
+## Profile & password (WEB-9)
+
+| Method & path | Access | Body | Notes |
+|---|---|---|---|
+| `GET /users/me` | signed in | — | `User` (same shape as `/auth/me`) |
+| `PATCH /users/me` | signed in | `{ name?, email?, phone?, currentPassword? }` | Changing **email or phone** (sign-in details) needs `currentPassword` → 400 `PASSWORD_REQUIRED` / `WRONG_PASSWORD`; already used → 409 `EMAIL_TAKEN` / `PHONE_TAKEN`. `name: ""` clears the name |
+| `PATCH /users/me/password` | signed in | `{ currentPassword, newPassword }` | Returns `{ user, accessToken }` and a new refresh cookie: this device stays signed in, **all other sessions are signed out**. Rate-limited like sign-in |
+
+## Reviews (WEB-10)
+
+Only **verified buyers** can review: the customer needs a **delivered** order containing the product. One review per customer per product. The product's `ratingAvg` / `ratingCount` are recalculated from visible reviews after every change. Public names are shortened ("Nadia R.").
+
+`Review`: `{ _id, rating (1–5), title?, body, fit?: "small"|"true"|"large", authorName, createdAt, edited, verified: true, isMine }`
+
+| Method & path | Access | Notes |
+|---|---|---|
+| `GET /reviews/product/:productId?page&limit=5&sort=newest\|highest\|lowest` | public (signed-in users get `isMine`) | `{ reviews, summary: { average, count, breakdown: { "5":n…"1":n }, fit: { small, true, large } } }` + `meta` |
+| `GET /reviews/product/:productId/mine` | signed in | `{ canReview, reason: null\|"not_delivered"\|"already_reviewed", review }` |
+| `POST /reviews` | signed in | `{ productId, rating, title?, body (10–1000), fit? }` → 201 · 403 `NOT_VERIFIED` · 409 `ALREADY_REVIEWED` |
+| `PATCH /reviews/:id` · `DELETE /reviews/:id` | owner | Edit / delete your own review |
+
+Hidden reviews (`isHidden`, set by admins in WEB-12) are kept but not shown or counted.
+
+## Coupons (WEB-11)
+
+A coupon takes money off the **item subtotal** (never delivery). Free delivery still counts from the subtotal **before** the discount. Usage limits count **non-cancelled orders**, so cancelling an order gives the use back.
+
+`Coupon`: `{ code (UPPERCASE), description, type: "percent"|"fixed", value, minSubtotal, maxDiscount?, startsAt?, endsAt?, usageLimit?, perUserLimit (default 1), isActive }`
+
+| Method & path | Access | Notes |
+|---|---|---|
+| `POST /coupons/apply` | signed in | `{ code }` → `{ code, description, discount, subtotal }` checked against the saved bag · 400 `COUPON_INVALID` with a friendly reason ("Add ৳500 more…", "This code has expired.") · max 20 tries / 15 min |
+| `POST /orders` | signed in | new optional `couponCode`. The discount is re-checked when placing (one order at a time per code); `expectedTotal` must include it. `Order` gets `coupon: { code, discount }` |
+| `GET /coupons` · `POST /coupons` · `PATCH /coupons/:id` · `DELETE /coupons/:id` | admin | Manage codes (screens in WEB-12). `GET` includes `usedCount`. Deleting a used code switches it off instead |
+
+Starter codes: `npm run seed:coupons` → **WELCOME10** (10% off from ৳1,500, max ৳500, once per customer) and **RICO200** (৳200 off from ৳2,500, 3 times per customer).

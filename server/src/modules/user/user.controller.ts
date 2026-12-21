@@ -1,6 +1,8 @@
 // server/src/modules/user/user.controller.ts
 import { catchAsync } from '../../utils/catchAsync';
 import { sendResponse } from '../../utils/sendResponse';
+import { setRefreshCookie } from '../auth/auth.controller';
+import { ProfileService } from './profile.service';
 import { UserService } from './user.service';
 
 const getAddresses = catchAsync(async (req, res) => {
@@ -32,7 +34,30 @@ const deleteAddress = catchAsync(async (req, res) => {
   sendResponse(res, { statusCode: 200, message: 'Address removed', data });
 });
 
+const getProfile = catchAsync(async (req, res) => {
+  const data = await ProfileService.getProfile(req.user!.userId);
+  sendResponse(res, { statusCode: 200, message: 'Profile fetched', data });
+});
+
+const updateProfile = catchAsync(async (req, res) => {
+  const data = await ProfileService.updateProfile(req.user!.userId, req.body);
+  sendResponse(res, { statusCode: 200, message: 'Profile updated', data });
+});
+
+const changePassword = catchAsync(async (req, res) => {
+  const { refreshToken, ...data } = await ProfileService.changePassword(
+    req.user!.userId,
+    req.body.currentPassword,
+    req.body.newPassword,
+  );
+  setRefreshCookie(res, refreshToken);
+  sendResponse(res, { statusCode: 200, message: 'Password changed', data });
+});
+
 export const UserController = {
+  getProfile,
+  updateProfile,
+  changePassword,
   getAddresses,
   addAddress,
   updateAddress,

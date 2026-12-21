@@ -7,6 +7,8 @@ import { AppError } from '../../utils/AppError';
 import { withLock } from '../../utils/lock';
 import { formatTaka } from '../../utils/money';
 import { CartService } from '../cart/cart.service';
+import { CouponService } from '../coupon/coupon.service';
+import { normalizeCode } from '../coupon/coupon.rules';
 import { releaseStock, reserveStock, type StockLine } from '../product/product.stock';
 import { UserService } from '../user/user.service';
 import {
@@ -61,7 +63,20 @@ const resolveAddress = async (userId: string, input: CreateOrderInput) => {
   return { label, fullName, phone, district, area, addressLine } satisfies IShippingAddress;
 };
 
-const createOrder = async (userId: string, input: CreateOrderInput) => {
+/** With a promo code, one order at a time per code, so usage limits can't be overrun */
+const createOrder = (userId: string, input: CreateOrderInput) =>
+  input.couponCode
+    ? withLock(
+        `coupon:${normalizeCode(input.couponCode)}`,
+        () => createOrderUnlocked(userId, input),
+        {
+          holdMs: 20_000,
+          waitMs: 10_000,
+        },
+      )
+    : createOrderUnlocked(userId, input);
+
+const createOrderUnlocked = async (userId: string, input: CreateOrderInput) => {
   // 1. Same checkout submitted twice (double click, retry after a timeout) → same order
   const existing = await Order.findOne({ checkoutId: input.checkoutId, user: userId });
   if (existing) return { order: existing, created: false };
@@ -97,7 +112,12 @@ const createOrder = async (userId: string, input: CreateOrderInput) => {
     throw new AppError(400, `${shipping.label} is only available inside Dhaka`);
   }
 
-  const discount = 0; // coupons arrive in WEB-11
+  // Promo code: taken off the item subtotal, never off delivery (free delivery still counts
+  // from the subtotal before the discount)
+  const coupon = input.couponCode
+    ? await CouponService.evaluate(input.couponCode, userId, cart.subtotal)
+    : null;
+  const discount = coupon?.discount ?? 0;
   const total = cart.subtotal + shipping.fee - discount;
 
   // 6. The customer must pay exactly what they saw
@@ -151,6 +171,7 @@ const createOrder = async (userId: string, input: CreateOrderInput) => {
         subtotal: cart.subtotal,
         shippingFee: shipping.fee,
         discount,
+        coupon: coupon ? { code: coupon.code, discount: coupon.discount } : undefined,
         total,
         paymentMethod: input.paymentMethod,
         paymentStatus: input.paymentMethod === 'cod' ? 'unpaid' : 'pending',

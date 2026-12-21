@@ -36,7 +36,55 @@ export const addressInput = addressFields.extend({
 
 export type AddressInput = z.infer<typeof addressInput>;
 
+const newPassword = z
+  .string({ error: 'New password is required' })
+  .min(8, 'At least 8 characters')
+  .max(72, 'At most 72 characters')
+  .regex(/[A-Za-z]/, 'Add at least one letter')
+  .regex(/\d/, 'Add at least one number');
+
+const updateProfile = z
+  .object({
+    name: z.string().trim().max(60, 'Name must be at most 60 characters').optional(),
+    email: z.email('Enter a valid email address').trim().toLowerCase().optional(),
+    phone: z
+      .string()
+      .transform((v, ctx) => {
+        const phone = normalizeBdPhone(v);
+        if (!phone) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'Enter a Bangladeshi mobile number (01XXXXXXXXX)',
+          });
+          return z.NEVER;
+        }
+        return phone;
+      })
+      .optional(),
+    /** Needed when changing email or phone (they are used to sign in) */
+    currentPassword: z.string().optional(),
+  })
+  .refine((b) => b.name !== undefined || b.email !== undefined || b.phone !== undefined, {
+    message: 'Nothing to update',
+  });
+
+export type UpdateProfileInput = z.infer<typeof updateProfile>;
+
 export const UserValidation = {
+  updateProfile: z.object({ body: updateProfile }),
+  changePassword: z.object({
+    body: z
+      .object({
+        currentPassword: z
+          .string({ error: 'Enter your current password' })
+          .min(1, 'Enter your current password'),
+        newPassword,
+      })
+      .refine((b) => b.currentPassword !== b.newPassword, {
+        message: 'Choose a password different from the current one',
+        path: ['newPassword'],
+      }),
+  }),
   createAddress: z.object({ body: addressInput }),
   updateAddress: z.object({
     params: z.object({ addressId: objectId('address id') }),

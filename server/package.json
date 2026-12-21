@@ -14,6 +14,7 @@
     "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"",
     "seed:catalog": "tsx src/scripts/seedCatalog.ts",
     "db:sync-indexes": "tsx src/scripts/syncIndexes.ts",
+    "seed:coupons": "tsx src/scripts/seedCoupons.ts",
     "fake:sslcommerz": "tsx src/scripts/fakeSslcommerz.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\""
   },

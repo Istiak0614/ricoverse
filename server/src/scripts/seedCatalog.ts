@@ -532,8 +532,9 @@ const seed = async () => {
       colors: p.colors.map(([name, hex]) => ({ name, hex })),
       variants,
       soldCount: p.sold,
-      ratingAvg: p.rating[0],
-      ratingCount: p.rating[1],
+      // Stars come only from real verified-buyer reviews (WEB-10), so demo products start at 0
+      ratingAvg: 0,
+      ratingCount: 0,
       isFeatured: p.featured ?? false,
       createdAt,
       updatedAt: createdAt,

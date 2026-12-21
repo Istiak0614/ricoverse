@@ -39,3 +39,12 @@ export const auth = (...allowedRoles: UserRole[]): RequestHandler => {
 
 /** Same as auth(...roles); reads well in routes: auth(), authorize('admin') */
 export const authorize = (...roles: UserRole[]) => auth(...roles);
+
+/**
+ * For public routes that show a little more to signed-in users (e.g. "Your review").
+ * A valid token sets req.user; a missing or bad one is simply ignored — never an error.
+ */
+export const optionalAuth: RequestHandler = (req, res, next) => {
+  if (!req.headers.authorization?.startsWith('Bearer ')) return next();
+  void auth()(req, res, () => next());
+};

@@ -63,6 +63,13 @@ const orderSchema = new Schema<IOrder>(
     subtotal: { type: Number, required: true, min: 0 },
     shippingFee: { type: Number, required: true, min: 0 },
     discount: { type: Number, default: 0, min: 0 },
+    coupon: {
+      type: new Schema(
+        { code: { type: String, required: true }, discount: { type: Number, required: true } },
+        { _id: false },
+      ),
+      default: undefined,
+    },
     total: { type: Number, required: true, min: 0 },
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, required: true },
@@ -77,5 +84,6 @@ const orderSchema = new Schema<IOrder>(
 
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, createdAt: -1 }); // admin list (WEB-12)
+orderSchema.index({ 'coupon.code': 1, user: 1 }); // coupon usage limits (WEB-11)
 
 export const Order = model<IOrder>('Order', orderSchema);
