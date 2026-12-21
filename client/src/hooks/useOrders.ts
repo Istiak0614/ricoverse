@@ -3,7 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/api/axios';
-import { addressApi, orderApi } from '@/api/order.api';
+import { addressApi, orderApi, paymentApi } from '@/api/order.api';
 import { cartKeys } from '@/hooks/useCart';
 import { EMPTY_CART } from '@/lib/cart';
 import type { Order, PlaceOrderRequest } from '@/types/order';
@@ -36,7 +36,7 @@ export const usePlaceOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: PlaceOrderRequest) => orderApi.place(body),
-    onSuccess: (order, body) => {
+    onSuccess: ({ gatewayUrl: _url, paymentError: _err, ...order }, body) => {
       queryClient.setQueryData(orderKeys.detail(order.orderNumber), order);
       queryClient.setQueryData(cartKeys.mine, EMPTY_CART);
       void queryClient.invalidateQueries({ queryKey: orderKeys.all, exact: false });
@@ -54,12 +54,37 @@ export const useMyOrders = (page: number) =>
     placeholderData: keepPreviousData,
   });
 
-export const useMyOrder = (orderNumber: string | undefined) =>
+export const useMyOrder = (
+  orderNumber: string | undefined,
+  /** e.g. poll every 2 s while a payment is being confirmed */
+  refetchInterval?: number | false | ((query: { state: { data?: Order } }) => number | false),
+) =>
   useQuery({
     queryKey: orderKeys.detail(orderNumber ?? ''),
     queryFn: () => orderApi.myOrder(orderNumber!),
     enabled: Boolean(orderNumber),
+    refetchInterval,
   });
+
+/** Pay an order online: asks the API for an SSLCommerz page and goes there */
+export const useStartPayment = () =>
+  useMutation({
+    mutationFn: (orderNumber: string) => paymentApi.start(orderNumber),
+    onSuccess: ({ gatewayUrl }) => window.location.assign(gatewayUrl),
+  });
+
+export const useSwitchToCod = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderNumber: string) => orderApi.switchToCod(orderNumber),
+    onSuccess: (order) => {
+      queryClient.setQueryData(orderKeys.detail(order.orderNumber), order);
+      void queryClient.invalidateQueries({ queryKey: ['orders', 'list'] });
+      toast.success('Done — you will pay in cash on delivery');
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+};
 
 export const useCancelOrder = () => {
   const queryClient = useQueryClient();

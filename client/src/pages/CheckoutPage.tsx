@@ -88,6 +88,19 @@ export function CheckoutPage() {
     placeOrder.mutate(toRequest(checkoutId, values), {
       onSuccess: (order) => {
         setPlaced(true);
+        if (order.gatewayUrl) {
+          // Online payment: off to SSLCommerz. They come back to /checkout/payment/:orderNumber
+          window.location.assign(order.gatewayUrl);
+          return;
+        }
+        if (order.paymentError) {
+          // Order is saved but the gateway couldn't be reached → retry from the result page
+          navigate(`/checkout/payment/${order.orderNumber}?status=failed`, {
+            replace: true,
+            state: { error: order.paymentError },
+          });
+          return;
+        }
         navigate(`/checkout/success/${order.orderNumber}`, { replace: true });
       },
       onError: (err) => {

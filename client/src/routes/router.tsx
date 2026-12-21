@@ -5,7 +5,7 @@
 //
 //   RootRoute (scroll, titles, announcements)
 //   ├ MainLayout ─ public shop pages
-//   │            └ RequireAuth ─ /checkout, /checkout/success/:orderNumber
+//   │            └ RequireAuth ─ /checkout, /checkout/payment/:orderNumber, /checkout/success/:orderNumber
 //   │                          └ AccountLayout ─ /account/* (orders, orders/:orderNumber…)
 //   ├ RequireAuth(admin) ─ AdminLayout ─ /admin/*      (own layout, no shop header)
 //   └ GuestOnly ─ AuthLayout ─ /login, /register
@@ -82,6 +82,13 @@ export const router = createBrowserRouter([
                 handle: title('Checkout'),
                 lazy: async () => ({
                   Component: (await import('@/pages/CheckoutPage')).CheckoutPage,
+                }),
+              },
+              {
+                path: 'checkout/payment/:orderNumber',
+                handle: title('Payment'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/PaymentResultPage')).PaymentResultPage,
                 }),
               },
               {
