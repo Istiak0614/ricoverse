@@ -16,6 +16,8 @@ interface CheckoutSummaryProps {
   isPlacing?: boolean;
   /** The submit button belongs to this form */
   formId: string;
+  /** "Place order" (cash on delivery) or "Continue to payment" (online) */
+  online?: boolean;
 }
 
 export function CheckoutSummary({
@@ -24,6 +26,7 @@ export function CheckoutSummary({
   discount = 0,
   isPlacing,
   formId,
+  online,
 }: CheckoutSummaryProps) {
   const total = cart.subtotal + (shippingFee ?? 0) - discount;
 
@@ -87,7 +90,11 @@ export function CheckoutSummary({
       </dl>
 
       <Button type="submit" form={formId} size="lg" fullWidth isLoading={isPlacing}>
-        {isPlacing ? 'Placing your order' : `Place order · ${formatPrice(total)}`}
+        {isPlacing
+          ? online
+            ? 'Taking you to SSLCommerz'
+            : 'Placing your order'
+          : `${online ? 'Continue to payment' : 'Place order'} · ${formatPrice(total)}`}
       </Button>
       <p className="flex items-start gap-2 text-xs text-muted">
         <Lock className="mt-px size-3.5 shrink-0" aria-hidden="true" />

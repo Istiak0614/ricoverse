@@ -49,14 +49,28 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   unpaid: 'Pay on delivery',
   pending: 'Awaiting payment',
   paid: 'Paid',
-  failed: 'Payment failed',
+  failed: 'Payment not completed',
   refunded: 'Refunded',
 };
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   cod: 'Cash on delivery',
-  sslcommerz: 'Paid online (SSLCommerz)',
+  sslcommerz: 'Online payment (SSLCommerz)',
 };
+
+/** An online order that still needs paying: show "Pay now" / "Pay cash on delivery instead" */
+export const needsOnlinePayment = (o: {
+  orderStatus: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
+}) =>
+  o.paymentMethod === 'sslcommerz' &&
+  o.orderStatus === 'pending' &&
+  (o.paymentStatus === 'pending' || o.paymentStatus === 'failed');
+
+/** Minutes left to pay an online order (rough: counted from the last change to the order) */
+export const paymentMinutesLeft = (updatedAt: string, timeoutMinutes: number, now = Date.now()) =>
+  Math.max(0, Math.ceil(timeoutMinutes - (now - new Date(updatedAt).getTime()) / 60_000));
 
 /** Customers can cancel while the order is still "Order placed" and unpaid */
 export const canCustomerCancel = (o: { orderStatus: OrderStatus; paymentStatus: PaymentStatus }) =>

@@ -7,11 +7,18 @@ interface PaymentMethodPickerProps {
   methods: PaymentMethodOption[];
   value: PaymentMethod;
   onChange: (method: PaymentMethod) => void;
+  /** Shown under "Pay online" when chosen */
+  timeoutMinutes?: number;
 }
 
 const icons = { cod: Banknote, sslcommerz: CreditCard };
 
-export function PaymentMethodPicker({ methods, value, onChange }: PaymentMethodPickerProps) {
+export function PaymentMethodPicker({
+  methods,
+  value,
+  onChange,
+  timeoutMinutes = 30,
+}: PaymentMethodPickerProps) {
   return (
     <div className="space-y-3" role="radiogroup" aria-label="Payment method">
       {methods.map((m) => {
@@ -35,6 +42,12 @@ export function PaymentMethodPicker({ methods, value, onChange }: PaymentMethodP
               )}
             </span>
             <span className="block text-xs text-ink-soft">{m.description}</span>
+            {m.id === 'sslcommerz' && value === 'sslcommerz' && m.enabled && (
+              <span className="mt-2 block text-xs text-bronze-dark">
+                You'll pay on SSLCommerz's secure page. We hold your pieces for {timeoutMinutes}{' '}
+                minutes while you pay.
+              </span>
+            )}
           </OptionCard>
         );
       })}

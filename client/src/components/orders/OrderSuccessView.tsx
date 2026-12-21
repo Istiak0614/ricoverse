@@ -40,6 +40,11 @@ export function OrderSuccessView({ order, eta }: { order: Order; eta?: string | 
               Please keep <strong className="text-ink">{formatPrice(order.total)}</strong> ready in
               cash for the courier.
             </>
+          ) : order.paymentStatus === 'paid' ? (
+            <>
+              We've received your payment of{' '}
+              <strong className="text-ink">{formatPrice(order.total)}</strong>.
+            </>
           ) : null}
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
