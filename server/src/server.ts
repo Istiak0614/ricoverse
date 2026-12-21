@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import app from './app';
 import { config } from './config';
 import { connectDB } from './config/db';
+import { startPaymentExpiryJob } from './modules/payment/payment.service';
 
 let server: Server | undefined;
 
@@ -22,7 +23,14 @@ const bootstrap = async () => {
     await connectDB();
     server = app.listen(config.port, () => {
       console.info(`RICOVERSE API listening on http://localhost:${config.port}/api/v1`);
+      console.info(
+        config.sslcommerz.isConfigured
+          ? `Online payment: SSLCommerz ${config.sslcommerz.isLive ? 'LIVE' : 'sandbox'} (${config.sslcommerz.baseUrl})`
+          : 'Online payment: off (set SSLCOMMERZ_STORE_ID / SSLCOMMERZ_STORE_PASSWORD to turn it on)',
+      );
     });
+    // Cancels unpaid online orders after PAYMENT_TIMEOUT_MINUTES and releases their stock
+    startPaymentExpiryJob();
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);

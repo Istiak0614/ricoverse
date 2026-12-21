@@ -19,6 +19,11 @@ router.get(
   OrderController.getMyOrder,
 );
 router.patch(
+  '/my/:orderNumber/payment-method',
+  validateRequest(OrderValidation.paymentMethod),
+  OrderController.switchToCod,
+);
+router.patch(
   '/my/:orderNumber/cancel',
   validateRequest(OrderValidation.cancel),
   OrderController.cancelMyOrder,

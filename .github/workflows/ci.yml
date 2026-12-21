@@ -8,7 +8,7 @@ on:
 
 jobs:
   server:
-    name: Server — lint, type-check, build
+    name: Server — lint, type-check, build, test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,6 +29,8 @@ jobs:
       - run: npm run typecheck
         if: hashFiles('server/package-lock.json') != ''
       - run: npm run build
+        if: hashFiles('server/package-lock.json') != ''
+      - run: npm test
         if: hashFiles('server/package-lock.json') != ''
 
   client:

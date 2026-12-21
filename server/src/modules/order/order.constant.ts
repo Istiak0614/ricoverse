@@ -1,6 +1,7 @@
 // server/src/modules/order/order.constant.ts
 // Shipping, payment and status rules in one place. The checkout page reads these
 // through GET /orders/checkout-options, so changing a fee here changes it everywhere.
+import { config } from '../../config';
 import type { ShippingZone } from '../../constants/bdDistricts';
 
 export const ORDER_STATUSES = [
@@ -59,8 +60,9 @@ export const PAYMENT_RULES: Record<PaymentMethod, { label: string; description: 
   },
 };
 
-/** Online payment is switched on in WEB-8 (SSLCommerz). Until then only COD can be chosen. */
-export const isPaymentMethodEnabled = (method: PaymentMethod) => method === 'cod';
+/** Cash on delivery is always on. Online payment needs SSLCommerz credentials in .env (WEB-8). */
+export const isPaymentMethodEnabled = (method: PaymentMethod) =>
+  method === 'cod' || (method === 'sslcommerz' && config.sslcommerz.isConfigured);
 
 /** Who can cancel: customers only while the order is still pending and not paid */
 export const CUSTOMER_CANCELLABLE: OrderStatus[] = ['pending'];

@@ -9,6 +9,9 @@ const secret = (name: string) =>
     .string({ error: `${name} is required — copy .env.example to .env` })
     .min(32, `${name} must be at least 32 characters (run: npm run secret)`);
 
+/** `KEY=` (empty) in .env means "not set" */
+const optionalUrl = z.preprocess((v) => (v === '' ? undefined : v), z.url().optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -34,6 +37,28 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
   CLOUDINARY_FOLDER: z.string().default('ricoverse'),
+
+  // Public address of THIS API — SSLCommerz sends customers and payment notices back here (WEB-8)
+  SERVER_URL: optionalUrl,
+
+  // Online payment (WEB-8). Optional: without a store id + password, "Pay online" stays switched off.
+  SSLCOMMERZ_STORE_ID: z.string().trim().optional(),
+  SSLCOMMERZ_STORE_PASSWORD: z.string().trim().optional(),
+  SSLCOMMERZ_IS_LIVE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  // Only for local testing with `npm run fake:sslcommerz` (e.g. http://localhost:5050)
+  SSLCOMMERZ_BASE_URL: optionalUrl,
+  // Sent as the customer's email when an account only has a phone number
+  SSLCOMMERZ_FALLBACK_EMAIL: z.email().default('orders@ricoverse.com'),
+  // Unpaid online orders are cancelled (and their stock released) after this many minutes
+  PAYMENT_TIMEOUT_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(5)
+    .max(24 * 60)
+    .default(30),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -47,6 +72,15 @@ if (!parsed.success) {
 }
 
 const env = parsed.data;
+
+if (env.NODE_ENV === 'production' && env.SSLCOMMERZ_BASE_URL) {
+  console.error('SSLCOMMERZ_BASE_URL is for local testing only — remove it in production.');
+  process.exit(1);
+}
+
+const sslcommerzBaseUrl =
+  env.SSLCOMMERZ_BASE_URL ??
+  (env.SSLCOMMERZ_IS_LIVE ? 'https://securepay.sslcommerz.com' : 'https://sandbox.sslcommerz.com');
 
 export const config = {
   env: env.NODE_ENV,
@@ -75,4 +109,14 @@ export const config = {
       env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
     ),
   },
+  serverUrl: (env.SERVER_URL ?? `http://localhost:${env.PORT}`).replace(/\/$/, ''),
+  sslcommerz: {
+    storeId: env.SSLCOMMERZ_STORE_ID,
+    storePassword: env.SSLCOMMERZ_STORE_PASSWORD,
+    isLive: env.SSLCOMMERZ_IS_LIVE,
+    baseUrl: sslcommerzBaseUrl.replace(/\/$/, ''),
+    fallbackEmail: env.SSLCOMMERZ_FALLBACK_EMAIL,
+    isConfigured: Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD),
+  },
+  paymentTimeoutMinutes: env.PAYMENT_TIMEOUT_MINUTES,
 } as const;

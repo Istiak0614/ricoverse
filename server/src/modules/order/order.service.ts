@@ -1,6 +1,7 @@
 // server/src/modules/order/order.service.ts
 // Placing an order never trusts the browser: items come from the customer's saved cart,
 // prices and stock are read fresh, and stock is reserved before the order is saved.
+import { config } from '../../config';
 import { zoneOf } from '../../constants/bdDistricts';
 import { AppError } from '../../utils/AppError';
 import { withLock } from '../../utils/lock';
@@ -36,6 +37,8 @@ const stockLines = (order: Pick<IOrder, 'items'>): StockLine[] =>
 
 /** Everything the checkout page needs to show methods and fees */
 const getCheckoutOptions = () => ({
+  /** Online payments must be completed within this many minutes */
+  paymentTimeoutMinutes: config.paymentTimeoutMinutes,
   shippingMethods: SHIPPING_METHODS.map((id) => ({ id, ...SHIPPING_RULES[id] })),
   paymentMethods: PAYMENT_METHODS.map((id) => ({
     id,
@@ -65,7 +68,10 @@ const createOrder = async (userId: string, input: CreateOrderInput) => {
 
   // 2. Payment method must be switched on
   if (!isPaymentMethodEnabled(input.paymentMethod)) {
-    throw new AppError(400, 'Online payment is coming soon. Please choose cash on delivery.');
+    throw new AppError(
+      400,
+      'Online payment is not available right now. Please choose cash on delivery.',
+    );
   }
 
   // 3. Address and zone
@@ -226,23 +232,52 @@ const cancelUnlocked = async (userId: string, orderNumber: string, reason?: stri
       'This order is already being prepared, so it can no longer be cancelled here. Please contact us.',
     );
   }
+  await cancelAndRelease(order, { reason, note: reason || 'Cancelled by customer' });
+  return getMyOrder(userId, orderNumber);
+};
 
-  // (Still a conditional update, in case an admin changes the status at the same moment)
+/**
+ * Cancel a still-pending order and give its stock back. Call inside withLock(`order:<id>`).
+ * The update is conditional, so if an admin moved the order on at the same moment, nothing happens.
+ * Returns true if this call cancelled it.
+ */
+const cancelAndRelease = async (
+  order: Pick<IOrder, 'items'> & { _id: unknown },
+  { reason, note, onlyIfUnpaid = false }: { reason?: string; note: string; onlyIfUnpaid?: boolean },
+) => {
   const claimed = await Order.updateOne(
-    { _id: order._id, orderStatus: { $in: CUSTOMER_CANCELLABLE } },
+    {
+      _id: order._id,
+      orderStatus: { $in: CUSTOMER_CANCELLABLE },
+      // The payment timeout must never cancel an order whose payment just came in
+      ...(onlyIfUnpaid && { paymentStatus: { $ne: 'paid' } }),
+    },
     {
       $set: { orderStatus: 'cancelled', cancelReason: reason || undefined },
-      $push: {
-        statusHistory: {
-          status: 'cancelled',
-          note: reason || 'Cancelled by customer',
-          at: new Date(),
-        },
-      },
+      $push: { statusHistory: { status: 'cancelled', note, at: new Date() } },
     },
   );
-  if (claimed.modifiedCount === 1) await releaseStock(stockLines(order));
-  return getMyOrder(userId, orderNumber);
+  if (claimed.modifiedCount !== 1) return false;
+  await releaseStock(stockLines(order));
+  return true;
+};
+
+/** Online payment didn't work out → pay cash on delivery instead (order stays as it is) */
+const switchToCod = async (userId: string, orderNumber: string) => {
+  const found = await Order.exists({ orderNumber, user: userId });
+  if (!found) throw new AppError(404, 'Order not found');
+  return withLock(`order:${String(found._id)}`, async () => {
+    const order = await Order.findOne({ _id: found._id });
+    if (!order) throw new AppError(404, 'Order not found');
+    if (order.paymentMethod === 'cod') return getMyOrder(userId, orderNumber);
+    if (order.orderStatus !== 'pending' || order.paymentStatus === 'paid') {
+      throw new AppError(400, 'The payment method of this order can no longer be changed.');
+    }
+    order.paymentMethod = 'cod';
+    order.paymentStatus = 'unpaid';
+    await order.save();
+    return getMyOrder(userId, orderNumber);
+  });
 };
 
 export const OrderService = {
@@ -251,4 +286,7 @@ export const OrderService = {
   getMyOrders,
   getMyOrder,
   cancelMyOrder,
+  switchToCod,
+  /** For the payment module (unpaid online orders that ran out of time) */
+  cancelAndRelease,
 };
