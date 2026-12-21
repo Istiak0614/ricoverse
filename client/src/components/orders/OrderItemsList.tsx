@@ -5,7 +5,13 @@ import { formatPrice } from '@/lib/formatPrice';
 import { kindFromCategory, toneFromId } from '@/lib/product';
 import type { OrderItem } from '@/types/order';
 
-export function OrderItemsList({ items }: { items: OrderItem[] }) {
+interface OrderItemsListProps {
+  items: OrderItem[];
+  /** Delivered orders: show "Write a review" under each piece (WEB-10) */
+  reviewable?: boolean;
+}
+
+export function OrderItemsList({ items, reviewable }: OrderItemsListProps) {
   return (
     <ul className="divide-y divide-line" aria-label="Items">
       {items.map((item) => (
@@ -27,6 +33,14 @@ export function OrderItemsList({ items }: { items: OrderItem[] }) {
             </p>
             {item.quantity > 1 && (
               <p className="font-mono text-xs text-muted">{formatPrice(item.unitPrice)} each</p>
+            )}
+            {reviewable && (
+              <Link
+                to={`/product/${item.slug}?review=1#reviews`}
+                className="mt-1 inline-block text-xs underline underline-offset-4 hover:text-bronze"
+              >
+                Write a review<span className="sr-only"> of {item.title}</span>
+              </Link>
             )}
           </div>
           <p className="font-mono text-sm">{formatPrice(item.lineTotal)}</p>

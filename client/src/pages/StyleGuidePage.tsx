@@ -39,6 +39,13 @@ import {
   mockUnpaidOnlineOrder,
 } from '@/mocks/orders';
 import { PaymentResultView } from '@/components/orders/PaymentResultView';
+import { AddressesView } from '@/components/account/AddressesView';
+import { PasswordForm } from '@/components/account/PasswordForm';
+import { ProfileForm } from '@/components/account/ProfileForm';
+import { CouponField } from '@/components/checkout/CouponField';
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
+import { mockReviewSummary, mockReviews } from '@/mocks/reviews';
+import type { AppliedCoupon } from '@/types/coupon';
 import { CheckoutView } from '@/components/checkout/CheckoutView';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { OrderTimeline } from '@/components/orders/OrderTimeline';
@@ -109,6 +116,78 @@ const colors = [
   { name: 'line', className: 'bg-line', hex: '#e6e0d6' },
   { name: 'clay', className: 'bg-clay', hex: '#c9a98a' },
 ];
+
+/** Account, reviews and promo code on mock data (WEB-9/10/11) */
+function AccountReviewsCouponDemo() {
+  const [formOpen, setFormOpen] = useState(false);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  return (
+    <div className="space-y-12">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div className="bg-paper p-6">
+          <h3 className="mb-5 text-xl">Profile</h3>
+          <ProfileForm
+            user={{ name: 'Nadia Rahman', email: 'nadia@example.com', phone: '01712345678' }}
+            onSubmit={(c) => toast(`Would save: ${Object.keys(c).join(', ')}`)}
+          />
+        </div>
+        <div className="bg-paper p-6">
+          <h3 className="mb-5 text-xl">Change password</h3>
+          <PasswordForm onSubmit={() => toast('Would change the password')} />
+        </div>
+      </div>
+      <AddressesView
+        addresses={mockAddresses}
+        onSave={async () => {
+          toast('Would save the address');
+        }}
+        onDelete={() => toast('Would delete')}
+        onMakeDefault={() => toast('Would make default')}
+      />
+      <div className="max-w-sm space-y-3 bg-paper p-6">
+        <h3 className="text-xl">Promo code</h3>
+        <CouponField
+          applied={coupon}
+          error={couponError}
+          onApply={(code) => {
+            if (code === 'WELCOME10') {
+              setCouponError(null);
+              setCoupon({
+                code,
+                description: '10% off your first order (up to ৳500)',
+                discount: 500,
+                subtotal: 17500,
+              });
+            } else setCouponError("We don't recognise that code.");
+          }}
+          onRemove={() => setCoupon(null)}
+        />
+        <p className="text-xs text-muted">Try WELCOME10, or anything else for the error.</p>
+      </div>
+      <div className="-mx-5 bg-cream/40 px-5 sm:-mx-8 sm:px-8">
+        <ReviewsSection
+          summary={mockReviewSummary}
+          reviews={mockReviews}
+          sort="newest"
+          onSortChange={() => {}}
+          page={1}
+          totalPages={1}
+          onPageChange={() => {}}
+          mine={{ canReview: false, reason: 'already_reviewed', review: mockReviews[1] }}
+          formOpen={formOpen}
+          onOpenForm={() => setFormOpen(true)}
+          onCloseForm={() => setFormOpen(false)}
+          onSubmit={() => {
+            toast('Would save the review');
+            setFormOpen(false);
+          }}
+          onDelete={() => toast('Would delete the review')}
+        />
+      </div>
+    </div>
+  );
+}
 
 /** Bag lines and drawer on mock data: change quantities, remove lines */
 function CartDemo() {
@@ -348,6 +427,10 @@ export function StyleGuidePage() {
               </div>
             ))}
           </div>
+        </Section>
+
+        <Section id="account" title="Account, reviews and promo code (mock data)">
+          <AccountReviewsCouponDemo />
         </Section>
 
         <Section id="payment" title="Online payment results (mock data)">

@@ -8,6 +8,7 @@ type TotalsOrder = Pick<
   | 'subtotal'
   | 'shippingFee'
   | 'discount'
+  | 'coupon'
   | 'total'
   | 'paymentMethod'
   | 'paymentStatus'
@@ -18,7 +19,8 @@ export function OrderTotals({ order }: { order: TotalsOrder }) {
   const codDue =
     order.paymentMethod === 'cod' &&
     order.paymentStatus === 'unpaid' &&
-    order.orderStatus !== 'cancelled';
+    order.orderStatus !== 'cancelled' &&
+    order.orderStatus !== 'delivered';
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex justify-between">
@@ -37,7 +39,9 @@ export function OrderTotals({ order }: { order: TotalsOrder }) {
       </div>
       {order.discount > 0 && (
         <div className="flex justify-between text-success">
-          <dt>Discount</dt>
+          <dt>
+            Discount{order.coupon && <span className="font-mono"> ({order.coupon.code})</span>}
+          </dt>
           <dd className="font-mono">−{formatPrice(order.discount)}</dd>
         </div>
       )}

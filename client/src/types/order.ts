@@ -69,6 +69,8 @@ export interface Order {
   subtotal: number;
   shippingFee: number;
   discount: number;
+  /** Promo code used (WEB-11) */
+  coupon?: { code: string; discount: number };
   total: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
@@ -107,5 +109,7 @@ export interface PlaceOrderRequest {
   shippingMethod: ShippingMethod;
   paymentMethod: PaymentMethod;
   note?: string;
+  /** Promo code applied at checkout (WEB-11) */
+  couponCode?: string;
   expectedTotal: number;
 }
