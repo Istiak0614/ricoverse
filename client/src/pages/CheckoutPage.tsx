@@ -1,11 +1,14 @@
 // client/src/pages/CheckoutPage.tsx
 // /checkout (signed in). Guests are sent to sign in first; their bag is merged into the account.
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { getErrorCode, getErrorMessage } from '@/api/axios';
 import { CheckoutView, type PlaceOrderValues } from '@/components/checkout/CheckoutView';
+import { CouponField } from '@/components/checkout/CouponField';
+import { useApplyCoupon } from '@/hooks/useCoupon';
+import type { AppliedCoupon } from '@/types/coupon';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cartKeys, useCart } from '@/hooks/useCart';
@@ -14,7 +17,12 @@ import { formatPhone } from '@/lib/user';
 import { selectUser, useAuthStore } from '@/store/authStore';
 import type { PlaceOrderRequest } from '@/types/order';
 
-const toRequest = (checkoutId: string, v: PlaceOrderValues): PlaceOrderRequest => ({
+const toRequest = (
+  checkoutId: string,
+  v: PlaceOrderValues,
+  couponCode?: string,
+): PlaceOrderRequest => ({
+  couponCode,
   checkoutId,
   ...(v.addressId === 'new'
     ? { address: v.address, saveAddress: v.saveAddress }
@@ -51,6 +59,33 @@ export function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   // true from the moment the order is placed, so the emptied bag doesn't bounce us to /cart
   const [placed, setPlaced] = useState(false);
+  // Promo code (WEB-11)
+  const applyCoupon = useApplyCoupon();
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const tryCoupon = (code: string) => {
+    setCouponError(null);
+    applyCoupon.mutate(code, {
+      onSuccess: setCoupon,
+      onError: (err) => {
+        setCoupon(null);
+        setCouponError(getErrorMessage(err));
+      },
+    });
+  };
+  // The bag changed (e.g. after "Your total changed") → check the code again for the new subtotal
+  const subtotal = bag.cart?.subtotal;
+  useEffect(() => {
+    if (
+      coupon &&
+      subtotal !== undefined &&
+      subtotal !== coupon.subtotal &&
+      !applyCoupon.isPending
+    ) {
+      tryCoupon(coupon.code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal]);
 
   if (bag.isLoading || options.isPending || addresses.isPending) return <CheckoutSkeleton />;
 
@@ -85,7 +120,7 @@ export function CheckoutPage() {
 
   const onPlaceOrder = (values: PlaceOrderValues) => {
     setError(null);
-    placeOrder.mutate(toRequest(checkoutId, values), {
+    placeOrder.mutate(toRequest(checkoutId, values, coupon?.code), {
       onSuccess: (order) => {
         setPlaced(true);
         if (order.gatewayUrl) {
@@ -111,6 +146,15 @@ export function CheckoutPage() {
           navigate('/cart');
           return;
         }
+        if (code === 'COUPON_INVALID') {
+          // e.g. used up a moment ago — drop it, say why, let them place the order without it
+          setCoupon(null);
+          setCouponError(getErrorMessage(err));
+          setError(
+            'Your promo code could not be used. Please check the total and place your order again.',
+          );
+          return;
+        }
         if (code === 'TOTAL_CHANGED') {
           // Fresh prices and fees; the summary updates and the customer confirms again
           void queryClient.invalidateQueries({ queryKey: cartKeys.all });
@@ -130,6 +174,19 @@ export function CheckoutPage() {
       onPlaceOrder={onPlaceOrder}
       isPlacing={placeOrder.isPending || placed}
       error={error && <Alert>{error}</Alert>}
+      coupon={coupon}
+      couponSlot={
+        <CouponField
+          applied={coupon}
+          onApply={tryCoupon}
+          onRemove={() => {
+            setCoupon(null);
+            setCouponError(null);
+          }}
+          isApplying={applyCoupon.isPending}
+          error={couponError}
+        />
+      }
       defaults={{
         fullName: user?.name ?? '',
         phone: user?.phone ? formatPhone(user.phone).replace('-', '') : '',

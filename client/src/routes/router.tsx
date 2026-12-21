@@ -130,8 +130,20 @@ export const router = createBrowserRouter([
                       Component: (await import('@/pages/account/WishlistPage')).WishlistPage,
                     }),
                   },
-                  comingSoon('addresses', 'Addresses', 'WEB-9 (Customer Account)'),
-                  comingSoon('password', 'Change password', 'WEB-3 part 2 (Sprint 2)'),
+                  {
+                    path: 'addresses',
+                    handle: title('Addresses'),
+                    lazy: async () => ({
+                      Component: (await import('@/pages/account/AddressesPage')).AddressesPage,
+                    }),
+                  },
+                  {
+                    path: 'password',
+                    handle: title('Change password'),
+                    lazy: async () => ({
+                      Component: (await import('@/pages/account/PasswordPage')).PasswordPage,
+                    }),
+                  },
                 ],
               },
             ],

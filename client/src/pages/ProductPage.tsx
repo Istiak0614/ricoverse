@@ -5,6 +5,7 @@ import { useParams } from 'react-router';
 import { getErrorMessage } from '@/api/axios';
 import { ProductDetailSkeleton } from '@/components/product/ProductDetailSkeleton';
 import { ProductDetailView } from '@/components/product/ProductDetailView';
+import { ProductReviews } from '@/components/reviews/ProductReviews';
 import { Alert } from '@/components/ui/Alert';
 import { useCart } from '@/hooks/useCart';
 import { useProduct, useRelatedProducts } from '@/hooks/useProducts';
@@ -45,6 +46,7 @@ export function ProductPage() {
           await bag.addItem(item._id, variant, quantity);
         }}
         isAdding={bag.isAdding}
+        reviews={<ProductReviews productId={item._id} slug={item.slug} />}
       />
     </>
   );
