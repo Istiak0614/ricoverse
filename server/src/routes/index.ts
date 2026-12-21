@@ -5,7 +5,9 @@ import { AuthRoutes } from '../modules/auth/auth.routes';
 import { CartRoutes } from '../modules/cart/cart.routes';
 import { CategoryRoutes } from '../modules/category/category.routes';
 import { HealthRoutes } from '../modules/health/health.routes';
+import { CouponRoutes } from '../modules/coupon/coupon.routes';
 import { OrderRoutes } from '../modules/order/order.routes';
+import { ReviewRoutes } from '../modules/review/review.routes';
 import { PaymentRoutes } from '../modules/payment/payment.routes';
 import { ProductRoutes } from '../modules/product/product.routes';
 import { UploadRoutes } from '../modules/upload/upload.routes';
@@ -25,6 +27,8 @@ const moduleRoutes: { path: string; route: Router }[] = [
   { path: '/users', route: UserRoutes },
   { path: '/orders', route: OrderRoutes },
   { path: '/payments', route: PaymentRoutes },
+  { path: '/reviews', route: ReviewRoutes },
+  { path: '/coupons', route: CouponRoutes },
 ];
 
 moduleRoutes.forEach(({ path, route }) => router.use(path, route));

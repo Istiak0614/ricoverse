@@ -1,6 +1,7 @@
 // server/src/modules/order/order.validation.ts
 import { z } from 'zod';
 import { objectId } from '../../utils/zod';
+import { couponCode } from '../coupon/coupon.validation';
 import { addressInput } from '../user/user.validation';
 import { MAX_ORDER_NOTE, PAYMENT_METHODS, SHIPPING_METHODS } from './order.constant';
 
@@ -29,6 +30,8 @@ const createOrder = z
       .trim()
       .max(MAX_ORDER_NOTE, `Note must be at most ${MAX_ORDER_NOTE} characters`)
       .optional(),
+    /** Promo code applied at checkout (WEB-11) */
+    couponCode: couponCode.optional(),
     /** The total the customer saw. If the server's total differs, the order is not placed. */
     expectedTotal: z.number().int().nonnegative(),
   })

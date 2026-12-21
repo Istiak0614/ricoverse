@@ -1,7 +1,8 @@
 // server/src/modules/user/user.routes.ts
-// /users/me/... — the signed-in customer's own data. (Profile & password come in WEB-9.)
+// /users/me/... — the signed-in customer's own data: profile, password, addresses.
 import { Router } from 'express';
 import { auth } from '../../middlewares/auth';
+import { authLimiter } from '../auth/auth.routes';
 import { validateRequest } from '../../middlewares/validateRequest';
 import { UserController } from './user.controller';
 import { UserValidation } from './user.validation';
@@ -9,6 +10,16 @@ import { UserValidation } from './user.validation';
 const router = Router();
 
 router.use(auth());
+
+router.get('/me', UserController.getProfile);
+router.patch('/me', validateRequest(UserValidation.updateProfile), UserController.updateProfile);
+// Same brute-force limit as sign-in: the current password is checked here
+router.patch(
+  '/me/password',
+  authLimiter,
+  validateRequest(UserValidation.changePassword),
+  UserController.changePassword,
+);
 
 router.get('/me/addresses', UserController.getAddresses);
 router.post(

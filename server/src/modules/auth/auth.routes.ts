@@ -9,7 +9,7 @@ import { AuthValidation } from './auth.validation';
 const router = Router();
 
 // Slow down password guessing: 10 attempts per 15 minutes per IP.
-const authLimiter = rateLimit({
+export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: 'draft-8',

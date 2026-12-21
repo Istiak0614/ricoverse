@@ -7,7 +7,7 @@ import type { PublicUser, UserDocument } from '../user/user.interface';
 import { User } from '../user/user.model';
 import type { LoginInput, RegisterInput } from './auth.validation';
 
-const toPublicUser = (user: UserDocument): PublicUser => ({
+export const toPublicUser = (user: UserDocument): PublicUser => ({
   _id: user._id.toString(),
   name: user.name,
   email: user.email,
@@ -17,7 +17,7 @@ const toPublicUser = (user: UserDocument): PublicUser => ({
   createdAt: user.createdAt,
 });
 
-const issueTokens = (user: UserDocument) => {
+export const issueTokens = (user: UserDocument) => {
   const payload = { userId: user._id.toString(), role: user.role };
   return {
     accessToken: createToken(payload, config.jwt.accessSecret, config.jwt.accessExpiresIn),
