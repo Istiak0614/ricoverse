@@ -61,6 +61,8 @@ export interface IOrder {
   /** Sent by the checkout page; the same id twice = the same order (double-click safe) */
   checkoutId: string;
   cancelReason?: string;
+  /** Back-office actions, newest last (WEB-12). Not shown to customers. */
+  adminLog?: { action: string; note?: string; by: Types.ObjectId; at: Date }[];
   createdAt: Date;
   updatedAt: Date;
 }

@@ -1,6 +1,7 @@
 // server/src/routes/index.ts
 // Every module router is mounted here. To add a module, add one line to `moduleRoutes`.
 import { Router } from 'express';
+import { AdminRoutes } from '../modules/admin/admin.routes';
 import { AuthRoutes } from '../modules/auth/auth.routes';
 import { CartRoutes } from '../modules/cart/cart.routes';
 import { CategoryRoutes } from '../modules/category/category.routes';
@@ -29,6 +30,7 @@ const moduleRoutes: { path: string; route: Router }[] = [
   { path: '/payments', route: PaymentRoutes },
   { path: '/reviews', route: ReviewRoutes },
   { path: '/coupons', route: CouponRoutes },
+  { path: '/admin', route: AdminRoutes },
 ];
 
 moduleRoutes.forEach(({ path, route }) => router.use(path, route));

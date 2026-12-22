@@ -493,3 +493,23 @@ A coupon takes money off the **item subtotal** (never delivery). Free delivery s
 | `GET /coupons` · `POST /coupons` · `PATCH /coupons/:id` · `DELETE /coupons/:id` | admin | Manage codes (screens in WEB-12). `GET` includes `usedCount`. Deleting a used code switches it off instead |
 
 Starter codes: `npm run seed:coupons` → **WELCOME10** (10% off from ৳1,500, max ৳500, once per customer) and **RICO200** (৳200 off from ৳2,500, 3 times per customer).
+
+## Admin (WEB-12)
+
+Everything under `/admin` is **admins only**. Creating, editing and hiding products, categories and coupons use their existing admin routes (`POST/PATCH/DELETE /products`, `/categories`, `/coupons`, and `POST /uploads/images` for photos). These add lists, order handling and moderation.
+
+| Method & path | Notes |
+|---|---|
+| `GET /admin/stats?days=7\|30\|90` | `{ revenue, orders, averageOrderValue, cancelled, daily: [{ date, revenue, orders }], bestSellers: [{ productId, title, quantity, revenue }], newCustomers, pipeline: { pending, processing, shipped }, lowStock: [{ productId, title, slug, image, sku, size, color, stock }], refundsNeeded }`. Cancelled orders are not counted. Days are in Bangladesh time |
+| `GET /admin/orders?page&limit&search&status&paymentStatus&paymentMethod` | `search` = order number, customer name or phone. Rows: `{ orderNumber, total, orderStatus, paymentStatus, paymentMethod, shippingMethod, customer: { fullName, phone, district }, itemCount, coupon, createdAt }` + `meta` |
+| `GET /admin/orders/:orderNumber` | Full order + `user` (name, email, phone) + `adminLog` + `payments` (every online attempt) |
+| `PATCH /admin/orders/:orderNumber/status` | `{ status: "processing"\|"shipped"\|"delivered"\|"cancelled", note? }`. Allowed moves: pending → processing/cancelled · processing → shipped/cancelled · shipped → delivered. Otherwise 400 `BAD_TRANSITION`. Unpaid **online** orders can't be prepared (400 `NOT_PAID`). **Delivered + COD → automatically `paid`** (cash collected). Cancelling gives the stock back; a paid online order goes to "Refunds to do" |
+| `PATCH /admin/orders/:orderNumber/payment` | `{ paymentStatus: "paid"\|"refunded", note? }`. `paid` only for unpaid COD orders; `refunded` only for paid orders (do the refund in the SSLCommerz merchant panel, then record it here) |
+| `GET /admin/refunds` | Online payments that need a refund (`needsReview`) |
+| `GET /admin/products?page&limit&search&category&status=active\|hidden\|all&lowStock=true` | Includes hidden products. Rows add `lowStockVariants` |
+| `GET /admin/products/:id` | Full product for the editor (hidden too) |
+| `GET /admin/categories` | All categories (hidden too) with `productCount` |
+| `GET /admin/users?page&limit&search&role` | Customers with `orderCount`, `totalSpent`, `lastOrderAt` (non-cancelled orders) |
+| `GET /admin/reviews?page&limit&hidden=true\|false` · `PATCH /admin/reviews/:id { isHidden }` | Moderation. Hiding or showing recalculates the product's stars |
+
+Every admin change to an order is written to `order.adminLog` (`{ action, note, by, at }`), which customers never see.

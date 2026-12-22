@@ -78,6 +78,21 @@ const orderSchema = new Schema<IOrder>(
     note: { type: String, trim: true, maxlength: MAX_ORDER_NOTE },
     checkoutId: { type: String, required: true, unique: true },
     cancelReason: { type: String },
+    adminLog: {
+      type: [
+        new Schema(
+          {
+            action: { type: String, required: true },
+            note: { type: String, maxlength: 300 },
+            by: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+            at: { type: Date, default: Date.now },
+          },
+          { _id: false },
+        ),
+      ],
+      default: undefined,
+      select: false,
+    },
   },
   { timestamps: true, versionKey: false },
 );
