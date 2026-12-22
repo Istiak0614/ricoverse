@@ -39,6 +39,16 @@ import {
   mockUnpaidOnlineOrder,
 } from '@/mocks/orders';
 import { PaymentResultView } from '@/components/orders/PaymentResultView';
+import { AdminOrderView } from '@/components/admin/AdminOrderView';
+import { DashboardView } from '@/components/admin/DashboardView';
+import { OrdersTableView } from '@/components/admin/OrdersTableView';
+import { ProductEditor } from '@/components/admin/ProductEditor';
+import {
+  mockAdminCategories,
+  mockAdminOrder,
+  mockAdminOrderRows,
+  mockAdminStats,
+} from '@/mocks/admin';
 import { AddressesView } from '@/components/account/AddressesView';
 import { PasswordForm } from '@/components/account/PasswordForm';
 import { ProfileForm } from '@/components/account/ProfileForm';
@@ -426,6 +436,35 @@ export function StyleGuidePage() {
                 <OrderTimeline order={order} />
               </div>
             ))}
+          </div>
+        </Section>
+
+        <Section id="admin" title="Admin screens (mock data)">
+          <div className="space-y-12 bg-cream p-4 sm:p-6">
+            <DashboardView stats={mockAdminStats} days={30} onDaysChange={() => {}} />
+            <OrdersTableView
+              orders={mockAdminOrderRows}
+              onStatusChange={() => {}}
+              search=""
+              onSearch={() => {}}
+              page={1}
+              totalPages={1}
+              total={2}
+              onPageChange={() => {}}
+            />
+            <AdminOrderView
+              order={mockAdminOrder}
+              onStatus={async (status) => {
+                toast(`Would move to ${status}`);
+              }}
+              onPayment={async (p) => {
+                toast(`Would mark ${p}`);
+              }}
+            />
+            <ProductEditor
+              categories={mockAdminCategories}
+              onSubmit={(input) => toast(`Would save ${input.variants.length} variants`)}
+            />
           </div>
         </Section>
 
