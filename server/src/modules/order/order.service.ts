@@ -13,6 +13,7 @@ import { releaseStock, reserveStock, type StockLine } from '../product/product.s
 import { UserService } from '../user/user.service';
 import {
   CUSTOMER_CANCELLABLE,
+  type OrderStatus,
   PAYMENT_METHODS,
   PAYMENT_RULES,
   SHIPPING_RULES,
@@ -264,12 +265,17 @@ const cancelUnlocked = async (userId: string, orderNumber: string, reason?: stri
  */
 const cancelAndRelease = async (
   order: Pick<IOrder, 'items'> & { _id: unknown },
-  { reason, note, onlyIfUnpaid = false }: { reason?: string; note: string; onlyIfUnpaid?: boolean },
+  {
+    reason,
+    note,
+    onlyIfUnpaid = false,
+    from = CUSTOMER_CANCELLABLE,
+  }: { reason?: string; note: string; onlyIfUnpaid?: boolean; from?: OrderStatus[] },
 ) => {
   const claimed = await Order.updateOne(
     {
       _id: order._id,
-      orderStatus: { $in: CUSTOMER_CANCELLABLE },
+      orderStatus: { $in: from },
       // The payment timeout must never cancel an order whose payment just came in
       ...(onlyIfUnpaid && { paymentStatus: { $ne: 'paid' } }),
     },
