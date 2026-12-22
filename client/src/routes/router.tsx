@@ -9,8 +9,7 @@
 //   │                          └ AccountLayout ─ /account/* (orders, orders/:orderNumber…)
 //   ├ RequireAuth(admin) ─ AdminLayout ─ /admin/*      (own layout, no shop header)
 //   └ GuestOnly ─ AuthLayout ─ /login, /register
-import { createBrowserRouter, type RouteObject } from 'react-router';
-import { ComingSoon } from '@/components/ComingSoon';
+import { createBrowserRouter } from 'react-router';
 import { AccountLayout } from '@/layouts/AccountLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -24,12 +23,6 @@ import { RootRoute, type RouteHandle } from '@/routes/RootRoute';
 const title = (value: string): RouteHandle => ({ title: value });
 
 /** Placeholder route for a page whose module isn't built yet */
-const comingSoon = (path: string, pageTitle: string, module: string): RouteObject => ({
-  path,
-  handle: title(pageTitle),
-  element: <ComingSoon title={pageTitle} module={module} />,
-});
-
 export const router = createBrowserRouter([
   {
     element: <RootRoute />,
@@ -169,11 +162,73 @@ export const router = createBrowserRouter([
                   Component: (await import('@/pages/admin/AdminDashboardPage')).AdminDashboardPage,
                 }),
               },
-              comingSoon('products', 'Products', 'WEB-12 (Admin Dashboard)'),
-              comingSoon('orders', 'Orders', 'WEB-12 (Admin Dashboard)'),
-              comingSoon('categories', 'Categories', 'WEB-12 (Admin Dashboard)'),
-              comingSoon('coupons', 'Coupons', 'WEB-11 (Coupons & Discounts)'),
-              comingSoon('users', 'Users', 'WEB-12 (Admin Dashboard)'),
+              {
+                path: 'products',
+                handle: title('Products'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminProductsPage')).AdminProductsPage,
+                }),
+              },
+              {
+                path: 'products/new',
+                handle: title('Add product'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminProductEditPage'))
+                    .AdminProductEditPage,
+                }),
+              },
+              {
+                path: 'products/:id',
+                handle: title('Edit product'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminProductEditPage'))
+                    .AdminProductEditPage,
+                }),
+              },
+              {
+                path: 'orders',
+                handle: title('Orders'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminOrdersPage')).AdminOrdersPage,
+                }),
+              },
+              {
+                path: 'orders/:orderNumber',
+                handle: title('Order'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminOrderDetailPage'))
+                    .AdminOrderDetailPage,
+                }),
+              },
+              {
+                path: 'categories',
+                handle: title('Categories'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminCategoriesPage'))
+                    .AdminCategoriesPage,
+                }),
+              },
+              {
+                path: 'coupons',
+                handle: title('Coupons'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminCouponsPage')).AdminCouponsPage,
+                }),
+              },
+              {
+                path: 'users',
+                handle: title('Customers'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminUsersPage')).AdminUsersPage,
+                }),
+              },
+              {
+                path: 'reviews',
+                handle: title('Reviews'),
+                lazy: async () => ({
+                  Component: (await import('@/pages/admin/AdminReviewsPage')).AdminReviewsPage,
+                }),
+              },
             ],
           },
         ],
