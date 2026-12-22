@@ -1,6 +1,7 @@
 // client/src/layouts/AdminLayout.tsx
 // Back-office shell: dark sidebar on desktop, drawer on mobile. Separate from the shop layout.
 import {
+  MessageSquareText,
   ClipboardList,
   LayoutDashboard,
   Menu,
@@ -26,6 +27,7 @@ const icons = {
   categories: Tags,
   coupons: TicketPercent,
   users: Users,
+  reviews: MessageSquareText,
 } as const;
 
 function AdminNavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean }) {

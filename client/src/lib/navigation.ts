@@ -172,14 +172,15 @@ export const accountNav: NavLinkItem[] = [
 ];
 
 export const adminNav: (NavLinkItem & {
-  icon: 'dashboard' | 'products' | 'orders' | 'categories' | 'coupons' | 'users';
+  icon: 'dashboard' | 'products' | 'orders' | 'categories' | 'coupons' | 'users' | 'reviews';
 })[] = [
   { label: 'Dashboard', href: '/admin', icon: 'dashboard' },
   { label: 'Products', href: '/admin/products', icon: 'products' },
   { label: 'Orders', href: '/admin/orders', icon: 'orders' },
   { label: 'Categories', href: '/admin/categories', icon: 'categories' },
   { label: 'Coupons', href: '/admin/coupons', icon: 'coupons' },
-  { label: 'Users', href: '/admin/users', icon: 'users' },
+  { label: 'Customers', href: '/admin/users', icon: 'users' },
+  { label: 'Reviews', href: '/admin/reviews', icon: 'reviews' },
 ];
 
 export const popularSearches = ['Linen shirt', 'Panjabi', 'Tote bag', 'Loafers', 'Kurti', 'Trench'];
