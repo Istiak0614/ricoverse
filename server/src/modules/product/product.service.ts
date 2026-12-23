@@ -98,14 +98,20 @@ const getFilterOptions = async (q: ProductListQuery) => {
   const categoryDocs = await Category.find({
     _id: { $in: categories.map((c) => c._id) },
     isActive: true,
-  }).select('name slug sortOrder parent');
+  })
+    .select('name slug sortOrder parent')
+    .populate<{ parent: { name: string } | null }>('parent', 'name');
   const countById = new Map(categories.map((c) => [String(c._id), c.count]));
+  // Women, Men and Kids each have a "Trousers": when more than one shows up, name the parent too
+  const nameCount = new Map<string, number>();
+  for (const c of categoryDocs) nameCount.set(c.name, (nameCount.get(c.name) ?? 0) + 1);
 
   return {
     categories: categoryDocs
       .map((c) => ({
         _id: c._id,
-        name: c.name,
+        name:
+          c.parent && (nameCount.get(c.name) ?? 0) > 1 ? `${c.parent.name} · ${c.name}` : c.name,
         slug: c.slug,
         count: countById.get(String(c._id)) ?? 0,
       }))

@@ -6,7 +6,7 @@ export interface ICategory {
   slug: string;
   description?: string;
   image?: string;
-  /** Parent category, e.g. "Bags" → "Accessories". Top-level categories have none. */
+  /** Parent category, e.g. "Dresses" → "Women". Top-level categories have none. */
   parent?: Types.ObjectId | null;
   sortOrder: number;
   isActive: boolean;
