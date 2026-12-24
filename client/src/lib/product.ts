@@ -16,10 +16,6 @@ export const getDiscountPercent = (price: number, discountPrice?: number | null)
 /** Guess a placeholder icon from a category name */
 export const kindFromCategory = (category: string): ImageKind => {
   const c = category.toLowerCase();
-  if (c.includes('bag') || c.includes('wallet')) return 'bag';
-  if (c.includes('shoe') || c.includes('loafer')) return 'shoe';
-  if (c.includes('watch')) return 'watch';
-  if (c.includes('jewel') || c.includes('sunglass')) return 'jewellery';
   if (c.includes('dress') || c.includes('kurti')) return 'dress';
   return 'shirt';
 };

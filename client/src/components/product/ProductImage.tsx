@@ -1,11 +1,11 @@
 // client/src/components/product/ProductImage.tsx
 // Shows a product photo, or a tonal placeholder if there is no photo or it fails to load.
-import { Footprints, Gem, Shirt, ShoppingBag, Watch } from 'lucide-react';
+import { Shirt } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 
 export type ImageTone = 'clay' | 'stone' | 'olive' | 'sand' | 'taupe' | 'cream';
-export type ImageKind = 'shirt' | 'dress' | 'bag' | 'shoe' | 'watch' | 'jewellery';
+export type ImageKind = 'shirt' | 'dress';
 
 const toneBg: Record<ImageTone, string> = {
   clay: 'bg-gradient-to-br from-[#d8bea2] to-clay',
@@ -19,10 +19,6 @@ const toneBg: Record<ImageTone, string> = {
 const icons = {
   shirt: Shirt,
   dress: Shirt,
-  bag: ShoppingBag,
-  shoe: Footprints,
-  watch: Watch,
-  jewellery: Gem,
 } as const;
 
 interface ProductImageProps {

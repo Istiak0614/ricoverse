@@ -185,12 +185,12 @@ export const adminNav: (NavLinkItem & {
 
 export const popularSearches = ['Linen shirt', 'Panjabi', 'Tote bag', 'Loafers', 'Kurti', 'Trench'];
 
-/** Round category tiles on the home page (counts are approximate marketing numbers) */
+/** Round category tiles on the home page (photo = Pexels id, see lib/photos.ts) */
 export const homeCategories = [
-  { name: 'Women', href: '/shop?gender=women', count: 160, tone: 'clay', icon: 'dress' },
-  { name: 'Men', href: '/shop?gender=men', count: 120, tone: 'stone', icon: 'shirt' },
-  { name: 'Panjabi', href: '/shop?category=panjabi', count: 45, tone: 'taupe', icon: 'shirt' },
-  { name: 'Bags', href: '/shop?category=bags', count: 60, tone: 'sand', icon: 'bag' },
-  { name: 'Shoes', href: '/shop?category=shoes', count: 80, tone: 'olive', icon: 'shoe' },
-  { name: 'Watches', href: '/shop?category=watches', count: 30, tone: 'cream', icon: 'watch' },
+  { name: 'Women', href: '/shop?gender=women', photo: 15233095, tone: 'clay' },
+  { name: 'Men', href: '/shop?gender=men', photo: 14072176, tone: 'stone' },
+  { name: 'Kids', href: '/shop?gender=kids', photo: 8421900, tone: 'sand' },
+  { name: 'Kurtis', href: '/shop?category=women-kurtis', photo: 28512787, tone: 'taupe' },
+  { name: 'Linen', href: '/shop?tag=linen', photo: 37166938, tone: 'olive' },
+  { name: 'Party Dresses', href: '/shop?category=kids-dresses', photo: 32624873, tone: 'cream' },
 ] as const;

@@ -29,7 +29,7 @@ export function Footer() {
         <div className="space-y-4">
           <Logo />
           <p className="max-w-xs text-sm text-ink-soft">
-            Considered clothing and accessories, designed in Dhaka and made to be kept.
+            Considered clothing for women, men and kids, designed in Dhaka and made to be kept.
           </p>
           <SocialLinks />
         </div>

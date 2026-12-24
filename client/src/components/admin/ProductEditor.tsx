@@ -20,7 +20,7 @@ import { AdminPageHeader } from './AdminPageHeader';
 const PRESETS = [
   { label: 'XS–XL', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
   { label: 'Waist 28–36', sizes: ['28', '30', '32', '34', '36'] },
-  { label: 'Shoes 38–44', sizes: ['38', '39', '40', '41', '42', '43', '44'] },
+  { label: 'Kids 2–11Y', sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y'] },
   { label: 'One size', sizes: ['One size'] },
 ];
 

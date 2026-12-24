@@ -1,18 +1,9 @@
 // client/src/components/home/Hero.tsx
-// Centered editorial headline over a row of looks. Replace the placeholder tiles
-// with campaign photos by passing `src` to each ProductImage.
+// Centered editorial headline over a row of looks (photos in lib/photos.ts).
 import { Link } from 'react-router';
-import { ProductImage, type ImageKind, type ImageTone } from '@/components/product/ProductImage';
+import { ProductImage } from '@/components/product/ProductImage';
 import { cn } from '@/lib/cn';
-
-const looks: { tone: ImageTone; kind: ImageKind; alt: string }[] = [
-  { tone: 'cream', kind: 'shirt', alt: 'Ivory linen overshirt look' },
-  { tone: 'taupe', kind: 'dress', alt: 'Taupe column dress look' },
-  { tone: 'clay', kind: 'shirt', alt: 'Camel tailored blazer look' },
-  { tone: 'stone', kind: 'dress', alt: 'Stone three-piece look' },
-  { tone: 'sand', kind: 'shirt', alt: 'Sand panjabi look' },
-  { tone: 'olive', kind: 'dress', alt: 'Olive wrap dress look' },
-];
+import { heroLooks, pexelsPhoto } from '@/lib/photos';
 
 export function Hero() {
   return (
@@ -25,8 +16,8 @@ export function Hero() {
           <span className="text-bronze italic">made to be kept.</span>
         </h1>
         <p className="mt-6 max-w-lg text-base text-ink-soft">
-          Considered clothing and accessories for every season — designed in Dhaka, built to last
-          beyond the trend.
+          Considered clothing for women, men and kids — designed in Dhaka, built to last beyond the
+          trend.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
@@ -46,16 +37,22 @@ export function Hero() {
 
       {/* Row of looks: 3 on phones, 6 on desktop, slightly staggered like a line-up */}
       <ul className="grid grid-cols-3 gap-2 px-2 sm:gap-3 lg:grid-cols-6">
-        {looks.map((look, i) => (
+        {heroLooks.map((look, i) => (
           <li
-            key={look.alt}
+            key={look.id}
             className={cn(
               'aspect-[3/4] overflow-hidden',
               i >= 3 && 'hidden lg:block',
               i % 2 === 1 && 'lg:translate-y-6',
             )}
           >
-            <ProductImage tone={look.tone} kind={look.kind} alt={look.alt} loading="eager" />
+            <ProductImage
+              src={pexelsPhoto(look.id, 600)}
+              alt={look.alt}
+              tone="sand"
+              loading={i < 3 ? 'eager' : 'lazy'}
+              sizes="(min-width: 1024px) 16vw, 33vw"
+            />
           </li>
         ))}
       </ul>
