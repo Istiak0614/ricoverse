@@ -1,6 +1,6 @@
 // client/src/lib/shopTitle.ts
 // Turns the Shop filters into a heading: ?gender=men&category=shirts → "Men's Shirts"
-// Two categories read "Bags & Shoes"; three or more are left out of the heading.
+// Two categories read "Dresses & Shirts"; three or more are left out of the heading.
 import type { Category, ProductListParams } from '@/types/product';
 
 const GENDER_LABEL = { women: "Women's", men: "Men's", kids: "Kids'", unisex: 'Unisex' } as const;

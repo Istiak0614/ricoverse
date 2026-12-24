@@ -1,6 +1,6 @@
 // client/src/lib/navigation.ts
 // Every menu in the site reads from here: desktop mega menu, mobile menu and footer.
-// Links point at /shop with filters. The Shop page arrives in WEB-4/WEB-5.
+// Links point at /shop with filters. Category slugs come from server/src/scripts/seedCatalog.ts.
 
 export interface NavLinkItem {
   label: string;
@@ -35,27 +35,18 @@ export const mainNav: NavItem[] = [
       {
         title: 'Clothing',
         links: [
-          { label: 'Dresses', href: '/shop?gender=women&category=dresses' },
-          { label: 'Tops & Shirts', href: '/shop?gender=women&category=tops' },
-          { label: 'Kurtis & Three-piece', href: '/shop?gender=women&category=kurtis' },
-          { label: 'Trousers', href: '/shop?gender=women&category=trousers' },
-          { label: 'Outerwear', href: '/shop?gender=women&category=outerwear' },
-        ],
-      },
-      {
-        title: 'Accessories',
-        links: [
-          { label: 'Bags', href: '/shop?gender=women&category=bags' },
-          { label: 'Shoes', href: '/shop?gender=women&category=shoes' },
-          { label: 'Scarves', href: '/shop?gender=women&category=scarves' },
-          { label: 'Jewellery', href: '/shop?gender=women&category=jewellery' },
+          { label: 'Dresses', href: '/shop?category=women-dresses' },
+          { label: 'Tops & Shirts', href: '/shop?category=women-tops' },
+          { label: 'Kurtis & Three-piece', href: '/shop?category=women-kurtis' },
+          { label: 'Trousers', href: '/shop?category=women-trousers' },
+          { label: 'Outerwear', href: '/shop?category=women-outerwear' },
         ],
       },
       {
         title: 'Edits',
         links: [
           { label: 'Linen Season', href: '/shop?gender=women&tag=linen' },
-          { label: 'Eid Collection', href: '/shop?gender=women&tag=eid' },
+          { label: 'Eid & Festive', href: '/shop?gender=women&tag=eid' },
           { label: 'Workwear', href: '/shop?gender=women&tag=work' },
         ],
       },
@@ -74,57 +65,54 @@ export const mainNav: NavItem[] = [
       {
         title: 'Clothing',
         links: [
-          { label: 'Shirts', href: '/shop?gender=men&category=shirts' },
-          { label: 'Panjabi', href: '/shop?gender=men&category=panjabi' },
-          { label: 'T-shirts & Polos', href: '/shop?gender=men&category=tshirts' },
-          { label: 'Trousers & Chinos', href: '/shop?gender=men&category=trousers' },
-          { label: 'Outerwear', href: '/shop?gender=men&category=outerwear' },
-        ],
-      },
-      {
-        title: 'Accessories',
-        links: [
-          { label: 'Shoes', href: '/shop?gender=men&category=shoes' },
-          { label: 'Watches', href: '/shop?gender=men&category=watches' },
-          { label: 'Belts & Wallets', href: '/shop?gender=men&category=leather' },
+          { label: 'Shirts', href: '/shop?category=men-shirts' },
+          { label: 'T-shirts & Polos', href: '/shop?category=men-tshirts' },
+          { label: 'Trousers & Chinos', href: '/shop?category=men-trousers' },
+          { label: 'Outerwear', href: '/shop?category=men-outerwear' },
         ],
       },
       {
         title: 'Edits',
         links: [
-          { label: 'Eid Panjabi', href: '/shop?gender=men&tag=eid' },
           { label: 'Office Essentials', href: '/shop?gender=men&tag=work' },
+          { label: 'Everyday Basics', href: '/shop?gender=men&tag=essentials' },
+          { label: 'Winter Layers', href: '/shop?gender=men&tag=winter' },
         ],
       },
     ],
     feature: {
       eyebrow: 'New season',
-      title: 'Tailoring, softened',
-      href: '/shop?gender=men&tag=tailoring',
+      title: 'The white shirt, perfected',
+      href: '/shop?category=men-shirts',
       tone: 'stone',
     },
   },
-  { label: 'Kids', href: '/shop?gender=kids' },
   {
-    label: 'Accessories',
-    href: '/shop?category=accessories',
+    label: 'Kids',
+    href: '/shop?gender=kids',
     columns: [
       {
-        title: 'Shop by type',
+        title: 'Clothing',
         links: [
-          { label: 'Bags', href: '/shop?category=bags' },
-          { label: 'Shoes', href: '/shop?category=shoes' },
-          { label: 'Watches', href: '/shop?category=watches' },
-          { label: 'Sunglasses', href: '/shop?category=sunglasses' },
-          { label: 'Jewellery', href: '/shop?category=jewellery' },
+          { label: 'T-shirts', href: '/shop?category=kids-tshirts' },
+          { label: 'Shirts', href: '/shop?category=kids-shirts' },
+          { label: 'Dresses', href: '/shop?category=kids-dresses' },
+          { label: 'Trousers', href: '/shop?category=kids-trousers' },
+        ],
+      },
+      {
+        title: 'Edits',
+        links: [
+          { label: 'Back to School', href: '/shop?gender=kids&tag=school' },
+          { label: 'Eid Party', href: '/shop?gender=kids&tag=eid' },
         ],
       },
     ],
     feature: {
-      eyebrow: 'Carry it well',
-      title: 'Leather that gets better with age',
-      href: '/shop?category=bags',
-      tone: 'olive',
+      eyebrow: 'Ages 2–11',
+      title: 'Dressed up for Eid, ready for play',
+      href: '/shop?gender=kids',
+      tone: 'sand',
     },
   },
   { label: 'Sale', href: '/shop?sale=true', highlight: true },
@@ -183,7 +171,14 @@ export const adminNav: (NavLinkItem & {
   { label: 'Reviews', href: '/admin/reviews', icon: 'reviews' },
 ];
 
-export const popularSearches = ['Linen shirt', 'Panjabi', 'Tote bag', 'Loafers', 'Kurti', 'Trench'];
+export const popularSearches = [
+  'Linen',
+  'Kurti',
+  'Oxford shirt',
+  'Chinos',
+  'Party dress',
+  'Kids tee',
+];
 
 /** Round category tiles on the home page (photo = Pexels id, see lib/photos.ts) */
 export const homeCategories = [

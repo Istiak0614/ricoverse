@@ -148,7 +148,7 @@ export function SearchDialog({
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Search dresses, panjabi, bags…"
+              placeholder="Search dresses, kurtis, shirts…"
               className="h-12 min-w-0 flex-1 bg-transparent font-display text-2xl placeholder:text-muted/60 focus:outline-none sm:text-3xl [&::-webkit-search-cancel-button]:hidden"
             />
             <IconButton label="Close search" onClick={onClose}>
