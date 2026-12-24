@@ -88,7 +88,7 @@ const csv = (maxLength: number) =>
 /** GET /products query string. Unknown keys are ignored. */
 const listQuery = z.object({
   search: z.string().trim().max(100).optional(),
-  // Category slugs, comma-separated: category=bags,shoes
+  // Category slugs, comma-separated: category=women-dresses,women-tops
   category: csv(80)
     .transform((list) => list.map((slug) => slug.toLowerCase()))
     .optional(),

@@ -29,7 +29,7 @@ const getBySlug = async (slug: string) => {
   return { ...category.toObject(), children };
 };
 
-/** The category and its sub-categories — used to filter products by "Accessories" etc. */
+/** The category and its sub-categories — used to filter products by "Women" etc. */
 const getIdsWithChildren = async (slug: string): Promise<Types.ObjectId[] | null> => {
   const category = await Category.findOne({ slug, isActive: true }).select('_id');
   if (!category) return null;

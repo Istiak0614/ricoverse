@@ -1,42 +1,55 @@
 // server/src/scripts/seedCatalog.ts
 // Fills an EMPTY development database with categories and sample products.
 //   npm run seed:catalog            add anything that's missing (safe to run again)
-//   npm run seed:catalog -- --reset delete ALL products and categories first (dev only)
-// Product images are left empty: the shop shows soft placeholders until real photos are uploaded.
+//   npm run seed:catalog -- --reset delete ALL products, categories, carts, wishlists and reviews first
+// Product photos are free-licence Pexels images (links, not uploads) — see docs/photo-credits.md.
+// Replace them with your own photos from Admin → Products when you have them.
 import mongoose from 'mongoose';
 import { config } from '../config';
 import { connectDB } from '../config/db';
+import { Cart } from '../modules/cart/cart.model';
 import { Category } from '../modules/category/category.model';
 import type { Gender } from '../modules/product/product.constant';
 import { Product } from '../modules/product/product.model';
+import { Review } from '../modules/review/review.model';
+import { Wishlist } from '../modules/wishlist/wishlist.model';
 import { slugify } from '../utils/slugify';
 
+/**
+ * Three top-level categories — Women, Men, Kids — each with its clothing types.
+ * Sub-category slugs carry the parent ("women-trousers") because slugs must be unique;
+ * the shop shows just "Trousers" and filtering by "women" includes all of its types.
+ */
 const categoryTree = [
   {
-    name: 'Clothing',
-    slug: 'clothing',
+    name: 'Women',
+    slug: 'women',
     children: [
-      ['Dresses', 'dresses'],
-      ['Tops & Shirts', 'tops'],
-      ['Kurtis & Three-piece', 'kurtis'],
-      ['Shirts', 'shirts'],
-      ['Panjabi', 'panjabi'],
-      ['T-shirts & Polos', 'tshirts'],
-      ['Trousers', 'trousers'],
-      ['Outerwear', 'outerwear'],
+      ['Dresses', 'women-dresses'],
+      ['Tops & Shirts', 'women-tops'],
+      ['Kurtis & Three-piece', 'women-kurtis'],
+      ['Trousers', 'women-trousers'],
+      ['Outerwear', 'women-outerwear'],
     ],
   },
   {
-    name: 'Accessories',
-    slug: 'accessories',
+    name: 'Men',
+    slug: 'men',
     children: [
-      ['Bags', 'bags'],
-      ['Shoes', 'shoes'],
-      ['Watches', 'watches'],
-      ['Sunglasses', 'sunglasses'],
-      ['Jewellery', 'jewellery'],
-      ['Scarves', 'scarves'],
-      ['Belts & Wallets', 'leather'],
+      ['Shirts', 'men-shirts'],
+      ['T-shirts & Polos', 'men-tshirts'],
+      ['Trousers & Chinos', 'men-trousers'],
+      ['Outerwear', 'men-outerwear'],
+    ],
+  },
+  {
+    name: 'Kids',
+    slug: 'kids',
+    children: [
+      ['T-shirts', 'kids-tshirts'],
+      ['Shirts', 'kids-shirts'],
+      ['Dresses', 'kids-dresses'],
+      ['Trousers', 'kids-trousers'],
     ],
   },
 ] as const;
@@ -50,425 +63,226 @@ type Seed = {
   material: string;
   colors: [string, string][];
   sizes: string[];
+  /** Pexels photo ids (free licence, see docs/photo-credits.md). First one is the main photo. */
+  photos: number[];
   tags?: string[];
   sold: number;
-  rating: [number, number];
   daysAgo: number;
   featured?: boolean;
   description: string;
 };
 
-const CLOTHING = ['XS', 'S', 'M', 'L', 'XL'];
+const WOMENS = ['XS', 'S', 'M', 'L', 'XL'];
 const MENS = ['S', 'M', 'L', 'XL', 'XXL'];
-const SHOES = ['38', '39', '40', '41', '42', '43'];
-const ONE = ['One size'];
+const KIDS = ['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-11Y'];
+
+/** Pexels serves any size from the same link; 1200px wide is sharp on retina phones */
+const pexels = (id: number) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
 
 const products: Seed[] = [
+  // ── Women ──────────────────────────────────────────────────────────────
   {
-    title: 'The Column Dress',
-    category: 'dresses',
+    title: 'Washed Linen Column Dress',
+    category: 'women-dresses',
     gender: 'women',
     price: 6800,
-    material: 'Organic cotton',
+    material: 'Washed linen',
     colors: [
-      ['Ivory', '#efe9dd'],
-      ['Ink', '#121110'],
+      ['Stone Grey', '#9a968f'],
+      ['Sand', '#d8c7ab'],
     ],
-    sizes: CLOTHING,
-    tags: ['eid', 'work'],
+    sizes: WOMENS,
+    photos: [15233095, 8190290],
+    tags: ['linen', 'summer'],
     sold: 42,
-    rating: [4.8, 31],
     daysAgo: 1,
     featured: true,
     description:
-      'A fluid column silhouette in heavyweight organic cotton. Fully lined, with a hidden back zip and side pockets. Designed to move from a weekday to an Eid dinner.',
+      'A sleeveless column dress in garment-washed linen that softens with every wash. Square neck, a button-and-tie back and deep side pockets, with a relaxed fit that skims rather than clings. Light enough for Dhaka summers, smart enough for dinner.',
   },
   {
-    title: 'Washed Linen Overshirt',
-    category: 'shirts',
-    gender: 'men',
-    price: 4250,
-    material: 'Linen',
+    title: 'Chikankari Cotton Kurti',
+    category: 'women-kurtis',
+    gender: 'women',
+    price: 3400,
+    discountPrice: 2900,
+    material: 'Cotton voile',
     colors: [
-      ['Sand', '#d8c7ab'],
-      ['Olive', '#8f8c6e'],
+      ['White', '#f4f1ea'],
+      ['Pistachio', '#bfcfa8'],
     ],
+    sizes: WOMENS,
+    photos: [28512776, 28512787, 28512779],
+    tags: ['eid', 'festive'],
+    sold: 69,
+    daysAgo: 4,
+    featured: true,
+    description:
+      'Fine cotton voile with hand-done chikankari embroidery down the front and on the sleeves. A straight, breezy cut that pairs with palazzos or churidar. Wear a slip underneath — the voile is beautifully sheer.',
+  },
+  {
+    title: 'Relaxed Linen Shirt',
+    category: 'women-tops',
+    gender: 'women',
+    price: 3200,
+    material: 'Linen',
+    colors: [['White', '#f6f4ef']],
+    sizes: WOMENS,
+    photos: [37166938],
+    tags: ['linen', 'work'],
+    sold: 55,
+    daysAgo: 6,
+    description:
+      'An easy oversized shirt in pure linen with a camp collar and dropped shoulders. Wear it buttoned with trousers for work, or open over a slip dress at the weekend.',
+  },
+  {
+    title: 'Botanical Print Wide-Leg Trousers',
+    category: 'women-trousers',
+    gender: 'women',
+    price: 3600,
+    material: 'Viscose crepe',
+    colors: [
+      ['Sage Floral', '#a9b8a4'],
+      ['Rose Floral', '#e8c8c0'],
+    ],
+    sizes: WOMENS,
+    photos: [39457696, 39457509],
+    tags: ['summer'],
+    sold: 31,
+    daysAgo: 9,
+    description:
+      'High-waisted wide-leg trousers in a fluid viscose crepe, in a sage leaf print or a rose floral. Elastic back waist, side pockets and a full length that works with flats or trainers.',
+  },
+
+  // ── Men ────────────────────────────────────────────────────────────────
+  {
+    title: 'Classic Oxford Shirt',
+    category: 'men-shirts',
+    gender: 'men',
+    price: 2950,
+    material: 'Cotton oxford',
+    colors: [['White', '#f6f6f3']],
     sizes: MENS,
-    tags: ['linen'],
+    photos: [14072176, 34946642],
+    tags: ['work', 'essentials'],
     sold: 88,
-    rating: [4.7, 54],
     daysAgo: 2,
     featured: true,
     description:
-      'Garment-washed linen that is soft from the first wear. Relaxed fit, two chest pockets and horn buttons. Wear it open over a tee or buttoned as a shirt.',
+      'A crisp white shirt in soft cotton oxford, cut slim through the body with a classic collar and single-button cuffs. The shirt you reach for on Monday — and for every wedding invitation.',
   },
   {
-    title: 'Embroidered Panjabi',
-    category: 'panjabi',
+    title: 'Piqué Cotton Polo',
+    category: 'men-tshirts',
+    gender: 'men',
+    price: 1850,
+    material: 'Cotton piqué',
+    colors: [['Heather Grey', '#8d8f91']],
+    sizes: MENS,
+    photos: [39317887, 39317888],
+    tags: ['essentials'],
+    sold: 120,
+    daysAgo: 5,
+    description:
+      'A breathable cotton piqué polo with a two-button placket, ribbed collar and a little stretch so it keeps its shape. Smart enough for the office, easy enough for the weekend.',
+  },
+  {
+    title: 'Stretch Cotton Chinos',
+    category: 'men-trousers',
+    gender: 'men',
+    price: 3400,
+    discountPrice: 2990,
+    material: 'Cotton twill with stretch',
+    colors: [['Sand', '#cdb48f']],
+    sizes: ['28', '30', '32', '34', '36'],
+    photos: [18817925, 15471821],
+    tags: ['work', 'essentials'],
+    sold: 64,
+    daysAgo: 8,
+    description:
+      'Tapered chinos in cotton twill with 2% stretch for all-day comfort. Mid rise, slant pockets and a clean hem that looks right with loafers or trainers.',
+  },
+  {
+    title: 'Check Wool-blend Overshirt',
+    category: 'men-outerwear',
     gender: 'men',
     price: 5200,
-    material: 'Cotton silk',
-    colors: [
-      ['Ivory', '#efe9dd'],
-      ['Olive', '#8f8c6e'],
-    ],
+    material: 'Wool blend',
+    colors: [['Grey Check', '#8b8782']],
     sizes: MENS,
-    tags: ['eid'],
-    sold: 120,
-    rating: [4.9, 76],
+    photos: [17580087],
+    tags: ['winter'],
+    sold: 23,
+    daysAgo: 12,
+    description:
+      'A heavier overshirt in a brushed wool-blend check — a light jacket for Dhaka winters. Two chest pockets, snap buttons and room for a tee or knit underneath.',
+  },
+
+  // ── Kids ───────────────────────────────────────────────────────────────
+  {
+    title: 'Kids Plaid Cotton Shirt',
+    category: 'kids-shirts',
+    gender: 'kids',
+    price: 1450,
+    material: 'Brushed cotton',
+    colors: [['Navy & Red Check', '#3b4a6b']],
+    sizes: KIDS,
+    photos: [8421900, 8421895],
+    tags: ['school'],
+    sold: 47,
     daysAgo: 3,
     featured: true,
     description:
-      'Cotton-silk panjabi with tonal hand embroidery at the placket. Straight cut, side slits and a soft mandarin collar.',
+      'A soft brushed-cotton check shirt with easy press-studs instead of buttons, so little hands can dress themselves. Wear it buttoned, or open over a tee.',
   },
   {
-    title: 'Tailored Wide Trouser',
-    category: 'trousers',
-    gender: 'women',
-    price: 3900,
-    material: 'Cotton twill',
+    title: 'Kids Everyday Crew Tee',
+    category: 'kids-tshirts',
+    gender: 'kids',
+    price: 650,
+    material: 'Organic cotton jersey',
     colors: [
-      ['Stone', '#bdb5a9'],
-      ['Ink', '#121110'],
+      ['White', '#f7f7f5'],
+      ['Black', '#1a1a1a'],
     ],
-    sizes: CLOTHING,
-    tags: ['work', 'tailoring'],
-    sold: 35,
-    rating: [4.6, 22],
-    daysAgo: 4,
+    sizes: KIDS,
+    photos: [4720383, 32071161],
+    tags: ['essentials', 'school'],
+    sold: 140,
+    daysAgo: 7,
     description:
-      'High-rise wide-leg trouser with a pressed crease and side pockets. Sits at the natural waist and falls to the ankle.',
+      'The tee they will live in: soft organic cotton jersey, a tag-free neck and a roomy fit that survives the washing machine week after week.',
   },
   {
-    title: 'Cotton Three-piece',
-    category: 'kurtis',
-    gender: 'women',
-    price: 4800,
-    discountPrice: 3850,
-    material: 'Lawn cotton',
-    colors: [
-      ['Blush', '#e8c7bf'],
-      ['Sage', '#a9ae93'],
-    ],
-    sizes: CLOTHING,
-    tags: ['eid'],
-    sold: 97,
-    rating: [4.7, 61],
-    daysAgo: 5,
-    description:
-      'Printed lawn kameez with matching trousers and a light dupatta. Breathable for long summer days.',
-  },
-  {
-    title: 'Structured Tote',
-    category: 'bags',
-    gender: 'unisex',
-    price: 9500,
-    discountPrice: 7600,
-    material: 'Full-grain leather',
-    colors: [
-      ['Tan', '#a8764a'],
-      ['Black', '#121110'],
-    ],
-    sizes: ONE,
-    tags: ['work'],
-    sold: 64,
-    rating: [4.8, 40],
-    daysAgo: 30,
-    featured: true,
-    description:
-      'A structured leather tote that fits a 14-inch laptop. Hand-finished edges, an inner zip pocket and a detachable pouch.',
-  },
-  {
-    title: 'Leather Penny Loafer',
-    category: 'shoes',
-    gender: 'men',
-    price: 7400,
-    material: 'Calf leather',
-    colors: [
-      ['Chestnut', '#7a4a2a'],
-      ['Black', '#121110'],
-    ],
-    sizes: SHOES,
-    tags: ['work'],
-    sold: 51,
-    rating: [4.6, 33],
-    daysAgo: 40,
-    description:
-      'Classic penny loafer in burnished calf leather with a leather sole and cushioned insole.',
-  },
-  {
-    title: 'Belted Trench Coat',
-    category: 'outerwear',
-    gender: 'women',
-    price: 12500,
-    material: 'Water-repellent cotton',
-    colors: [['Camel', '#b89567']],
-    sizes: CLOTHING,
-    tags: ['tailoring'],
-    sold: 18,
-    rating: [4.9, 12],
-    daysAgo: 60,
-    description:
-      'A double-breasted trench in water-repellent cotton gabardine with storm flaps and a tie belt.',
-  },
-  {
-    title: 'Fine-knit Polo',
-    category: 'tshirts',
-    gender: 'men',
-    price: 2900,
-    material: 'Merino blend',
-    colors: [
-      ['Cream', '#efe6d6'],
-      ['Navy', '#26324a'],
-      ['Ink', '#121110'],
-    ],
-    sizes: MENS,
-    sold: 73,
-    rating: [4.5, 44],
-    daysAgo: 12,
-    description:
-      'A fine-gauge knitted polo in a merino-cotton blend. Three-button placket and ribbed hem.',
-  },
-  {
-    title: 'Minimal Leather Watch',
-    category: 'watches',
-    gender: 'unisex',
-    price: 8900,
-    material: 'Steel & leather',
-    colors: [
-      ['Black', '#121110'],
-      ['Tan', '#a8764a'],
-    ],
-    sizes: ONE,
-    sold: 29,
-    rating: [4.4, 19],
-    daysAgo: 15,
-    description:
-      '38 mm brushed-steel case, sapphire-coated glass and a quick-release leather strap. Water resistant to 50 m.',
-  },
-  {
-    title: 'Silk-blend Scarf',
-    category: 'scarves',
-    gender: 'women',
-    price: 2200,
-    material: 'Silk & modal',
-    colors: [
-      ['Rust', '#a5502f'],
-      ['Ivory', '#efe9dd'],
-    ],
-    sizes: ONE,
-    tags: ['eid'],
-    sold: 40,
-    rating: [4.6, 18],
-    daysAgo: 9,
-    description: 'A softly draping silk-modal scarf with hand-rolled edges.',
-  },
-  {
-    title: 'Oxford Button-down Shirt',
-    category: 'shirts',
-    gender: 'men',
-    price: 3200,
-    material: 'Cotton oxford',
-    colors: [
-      ['White', '#f7f5f0'],
-      ['Sky', '#b9cbe0'],
-    ],
-    sizes: MENS,
-    tags: ['work'],
-    sold: 110,
-    rating: [4.7, 82],
-    daysAgo: 20,
-    description: 'The everyday oxford: button-down collar, a back box pleat and a curved hem.',
-  },
-  {
-    title: 'Wrap Midi Dress',
-    category: 'dresses',
-    gender: 'women',
-    price: 5600,
-    discountPrice: 4480,
-    material: 'Viscose crepe',
-    colors: [
-      ['Olive', '#8f8c6e'],
-      ['Rust', '#a5502f'],
-    ],
-    sizes: CLOTHING,
-    sold: 58,
-    rating: [4.5, 37],
-    daysAgo: 25,
-    description: 'A true wrap dress in fluid viscose crepe with flutter sleeves and a midi length.',
-  },
-  {
-    title: 'Relaxed Linen Trouser',
-    category: 'trousers',
-    gender: 'men',
-    price: 3600,
-    material: 'Linen',
-    colors: [
-      ['Sand', '#d8c7ab'],
-      ['Ink', '#121110'],
-    ],
-    sizes: MENS,
-    tags: ['linen'],
-    sold: 47,
-    rating: [4.4, 21],
-    daysAgo: 6,
-    description: 'Drawstring linen trouser with a relaxed straight leg. Ideal for warm evenings.',
-  },
-  {
-    title: 'Crossbody Saddle Bag',
-    category: 'bags',
-    gender: 'women',
-    price: 6400,
-    material: 'Vegetable-tanned leather',
-    colors: [
-      ['Tan', '#a8764a'],
-      ['Olive', '#8f8c6e'],
-    ],
-    sizes: ONE,
-    sold: 33,
-    rating: [4.7, 15],
-    daysAgo: 8,
-    description: 'A compact saddle bag with an adjustable strap and magnetic flap.',
-  },
-  {
-    title: 'Suede Chelsea Boot',
-    category: 'shoes',
-    gender: 'men',
-    price: 9800,
-    material: 'Suede',
-    colors: [['Tobacco', '#6b4a2e']],
-    sizes: SHOES,
-    sold: 22,
-    rating: [4.8, 14],
-    daysAgo: 45,
-    description: 'Water-treated suede Chelsea boot with elastic gussets and a rubber sole.',
-  },
-  {
-    title: 'Kids Cotton Panjabi',
-    category: 'panjabi',
+    title: 'Girls Lace Party Dress',
+    category: 'kids-dresses',
     gender: 'kids',
     price: 2400,
-    material: 'Cotton',
-    colors: [
-      ['Ivory', '#efe9dd'],
-      ['Sky', '#b9cbe0'],
-    ],
-    sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'],
-    tags: ['eid'],
-    sold: 66,
-    rating: [4.8, 29],
-    daysAgo: 10,
-    description: 'Soft cotton panjabi for little ones, with snap buttons for easy dressing.',
-  },
-  {
-    title: 'Kids Linen Shirt',
-    category: 'shirts',
-    gender: 'kids',
-    price: 1900,
-    material: 'Linen',
-    colors: [['Sand', '#d8c7ab']],
-    sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'],
-    tags: ['linen'],
-    sold: 24,
-    rating: [4.5, 9],
-    daysAgo: 14,
-    description: 'A tiny version of our linen shirt, garment-washed for softness.',
-  },
-  {
-    title: 'Tortoise Round Sunglasses',
-    category: 'sunglasses',
-    gender: 'unisex',
-    price: 3500,
-    material: 'Acetate',
-    colors: [
-      ['Tortoise', '#6b4a2e'],
-      ['Black', '#121110'],
-    ],
-    sizes: ONE,
+    material: 'Cotton lace, cotton lining',
+    colors: [['Sunshine Yellow', '#f2c94c']],
+    sizes: KIDS,
+    photos: [32624873],
+    tags: ['eid', 'festive'],
     sold: 38,
-    rating: [4.3, 17],
-    daysAgo: 18,
-    description: 'Hand-polished acetate frames with UV400 polarised lenses.',
+    daysAgo: 10,
+    description:
+      'A twirly party dress in cotton lace over a soft cotton lining, so it never scratches. Puff sleeves, a back button and a full skirt made for Eid and birthdays.',
   },
   {
-    title: 'Gold Hoop Earrings',
-    category: 'jewellery',
-    gender: 'women',
-    price: 2800,
-    material: '18k gold-plated brass',
-    colors: [['Gold', '#c9a24a']],
-    sizes: ONE,
-    sold: 52,
-    rating: [4.6, 26],
-    daysAgo: 22,
-    description: 'Lightweight medium hoops, nickel-free and gold-plated.',
-  },
-  {
-    title: 'Leather Card Wallet',
-    category: 'leather',
-    gender: 'unisex',
-    price: 1800,
-    discountPrice: 1440,
-    material: 'Full-grain leather',
-    colors: [
-      ['Tan', '#a8764a'],
-      ['Black', '#121110'],
-    ],
-    sizes: ONE,
-    sold: 91,
-    rating: [4.7, 48],
-    daysAgo: 35,
-    description: 'Slim card wallet with four card slots and a centre pocket.',
-  },
-  {
-    title: 'Quilted Field Jacket',
-    category: 'outerwear',
-    gender: 'men',
-    price: 8800,
-    material: 'Recycled nylon',
-    colors: [
-      ['Olive', '#8f8c6e'],
-      ['Navy', '#26324a'],
-    ],
-    sizes: MENS,
-    sold: 14,
-    rating: [4.5, 8],
-    daysAgo: 50,
-    description: 'Lightly padded field jacket with snap pockets and a corduroy collar.',
-  },
-  {
-    title: 'Ribbed Knit Top',
-    category: 'tops',
-    gender: 'women',
-    price: 2600,
-    material: 'Cotton rib',
-    colors: [
-      ['Cream', '#efe6d6'],
-      ['Ink', '#121110'],
-      ['Rust', '#a5502f'],
-    ],
-    sizes: CLOTHING,
-    sold: 80,
-    rating: [4.4, 39],
-    daysAgo: 11,
-    description: 'A close-fitting ribbed top with a scoop neck. Layer it or wear alone.',
-  },
-  {
-    title: 'Embroidered Kurti',
-    category: 'kurtis',
-    gender: 'women',
-    price: 3400,
-    material: 'Cotton voile',
-    colors: [
-      ['Ivory', '#efe9dd'],
-      ['Indigo', '#2f3d66'],
-    ],
-    sizes: CLOTHING,
-    tags: ['eid'],
-    sold: 69,
-    rating: [4.6, 34],
-    daysAgo: 7,
-    description: 'A-line kurti in cotton voile with thread embroidery at the yoke.',
+    title: 'Kids Knit Joggers',
+    category: 'kids-trousers',
+    gender: 'kids',
+    price: 1350,
+    material: 'Soft cotton knit',
+    colors: [['Oat', '#cdb59a']],
+    sizes: KIDS,
+    photos: [5560026],
+    tags: ['winter', 'school'],
+    sold: 29,
+    daysAgo: 14,
+    description:
+      'Cosy knit joggers with an elastic waist, a drawcord and ribbed cuffs. Warm enough for winter mornings and tough enough for the playground.',
   },
 ];
 
@@ -483,8 +297,16 @@ const seed = async () => {
   await connectDB();
 
   if (process.argv.includes('--reset')) {
-    await Promise.all([Product.deleteMany({}), Category.deleteMany({})]);
-    console.info('Deleted all products and categories.');
+    // Carts, wishlists and reviews point at products, so they go too. Orders keep their own copy
+    // of each item (title, price, image) and are left alone.
+    await Promise.all([
+      Product.deleteMany({}),
+      Category.deleteMany({}),
+      Cart.deleteMany({}),
+      Wishlist.deleteMany({}),
+      Review.deleteMany({}),
+    ]);
+    console.info('Deleted all products, categories, carts, wishlists and reviews.');
   }
 
   // Categories
@@ -528,7 +350,7 @@ const seed = async () => {
       gender: p.gender,
       material: p.material,
       tags: p.tags ?? [],
-      images: [],
+      images: p.photos.map(pexels),
       colors: p.colors.map(([name, hex]) => ({ name, hex })),
       variants,
       soldCount: p.sold,

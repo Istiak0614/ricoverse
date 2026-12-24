@@ -124,11 +124,11 @@ router.post('/products', auth(USER_ROLE.admin), ProductController.create);  // a
 
 ## Categories (WEB-4)
 
-Categories are one level deep: a top-level category (`clothing`, `accessories`) and its sub-categories (`bags`, `shoes`...).
+Categories are one level deep: three top-level categories (`women`, `men`, `kids`) and their clothing types (`women-dresses`, `men-shirts`, `kids-trousers`...). Type slugs carry the parent because slugs are unique; the name is just "Dresses". In `/products/filters` a name that appears under more than one parent is shown as "Women · Trousers".
 
 ```json
-{ "_id": "674...", "name": "Bags", "slug": "bags", "description": null, "image": null,
-  "parent": { "_id": "674...", "name": "Accessories", "slug": "accessories" },
+{ "_id": "674...", "name": "Dresses", "slug": "women-dresses", "description": null, "image": null,
+  "parent": { "_id": "674...", "name": "Women", "slug": "women" },
   "sortOrder": 0, "isActive": true }
 ```
 
@@ -147,19 +147,19 @@ Categories are one level deep: a top-level category (`clothing`, `accessories`) 
 ```json
 {
   "_id": "674...",
-  "title": "Structured Tote",
-  "slug": "structured-tote",
-  "description": "A structured leather tote...",
+  "title": "Chikankari Cotton Kurti",
+  "slug": "chikankari-cotton-kurti",
+  "description": "Fine cotton voile with hand-done chikankari...",
   "price": 9500,
   "discountPrice": 7600,
   "finalPrice": 7600,
-  "category": { "_id": "674...", "name": "Bags", "slug": "bags" },
+  "category": { "_id": "674...", "name": "Kurtis & Three-piece", "slug": "women-kurtis" },
   "gender": "unisex",
   "material": "Full-grain leather",
   "tags": ["work"],
-  "images": ["https://res.cloudinary.com/.../tote-1.jpg"],
+  "images": ["https://res.cloudinary.com/.../kurti-1.jpg"],
   "colors": [{ "name": "Tan", "hex": "#a8764a" }],
-  "variants": [{ "sku": "STRUCTURED-TOTE-TAN-ONE-SIZE", "size": "One size", "color": "Tan", "stock": 5 }],
+  "variants": [{ "sku": "CHIKANKARI-COTTON-KURTI-WHITE-M", "size": "M", "color": "White", "stock": 5 }],
   "totalStock": 5,
   "ratingAvg": 4.8,
   "ratingCount": 40,
@@ -181,7 +181,7 @@ Query string (all optional, combine freely):
 | Param | Example | Meaning |
 | --- | --- | --- |
 | `search` | `linen` | Title, tags or material contains (case-insensitive) |
-| `category` | `accessories` or `bags,shoes` | Category slug(s); a parent includes its sub-categories |
+| `category` | `women` or `women-dresses,women-tops` | Category slug(s); a parent includes its sub-categories |
 | `gender` | `men` | `women`, `men`, `kids`, `unisex` (unisex items appear for every gender) |
 | `minPrice` / `maxPrice` | `2000` / `5000` | On `finalPrice` |
 | `size` | `M` or `S,M` | Has a variant in any of these sizes |
@@ -247,7 +247,7 @@ Errors: `400` wrong type, too big, too many or wrong field; `401`/`403`; `503` i
 
 ## Filters & search (WEB-5)
 
-Lists accept several values separated by commas: `category=bags,shoes`, `size=S,M`, `color=ivory,ink`. Several values mean **any of** them. Max 20 values each.
+Lists accept several values separated by commas: `category=women-dresses,women-tops`, `size=S,M`, `color=ivory,ink`. Several values mean **any of** them. Max 20 values each.
 
 ### GET /products/filters — public
 
@@ -277,7 +277,7 @@ For the live search box. `q` must be 2–100 characters.
     "products": [{ "_id": "674...", "title": "Washed Linen Overshirt", "slug": "washed-linen-overshirt",
                    "price": 4250, "discountPrice": null, "finalPrice": 4250, "images": [],
                    "category": { "_id": "674...", "name": "Shirts", "slug": "shirts" } }],
-    "categories": [{ "_id": "674...", "name": "Bags", "slug": "bags" }]
+    "categories": [{ "_id": "674...", "name": "Dresses", "slug": "women-dresses" }]
   }
 }
 ```
