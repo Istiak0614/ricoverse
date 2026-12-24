@@ -10,6 +10,15 @@ const clothing = [
   ['XXL', '42', '36', '44'],
 ];
 
+/** Age → height and chest in inches */
+const kids = [
+  ['2-3Y', '36–39', '21'],
+  ['4-5Y', '40–44', '22'],
+  ['6-7Y', '45–49', '24'],
+  ['8-9Y', '50–54', '26'],
+  ['10-11Y', '55–58', '28'],
+];
+
 interface SizeGuideModalProps {
   open: boolean;
   onClose: () => void;
@@ -48,7 +57,34 @@ export function SizeGuideModal({ open, onClose }: SizeGuideModalProps) {
           ))}
         </tbody>
       </table>
-      <p className="mt-4 text-xs text-muted">Shoes use EU sizes (39–43). Kids sizes are by age.</p>
+      <p className="mt-4 text-xs text-muted">
+        Trousers in numbers (28–36) are the waist in inches.
+      </p>
+
+      <h3 className="mt-8 font-mono text-eyebrow tracking-[0.14em] text-muted uppercase">Kids</h3>
+      <table className="mt-2 w-full text-left text-sm">
+        <caption className="sr-only">Kids sizes by age, in inches</caption>
+        <thead className="font-mono text-eyebrow text-muted uppercase">
+          <tr>
+            <th scope="col" className="py-2">
+              Age
+            </th>
+            <th scope="col">Height</th>
+            <th scope="col">Chest</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {kids.map(([age, height, chest]) => (
+            <tr key={age}>
+              <th scope="row" className="py-2.5 font-medium">
+                {age.replace('Y', ' yrs')}
+              </th>
+              <td>{height}</td>
+              <td>{chest}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Modal>
   );
 }

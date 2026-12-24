@@ -3,6 +3,7 @@
 import { Link } from 'react-router';
 import { ProductImage } from '@/components/product/ProductImage';
 import { homeCategories } from '@/lib/navigation';
+import { pexelsPhoto } from '@/lib/photos';
 
 export function CategoryRail() {
   return (
@@ -16,12 +17,15 @@ export function CategoryRail() {
             <li key={category.name} className="w-24 shrink-0 snap-start sm:w-auto">
               <Link to={category.href} className="group flex flex-col items-center text-center">
                 <span className="block size-24 overflow-hidden rounded-pill ring-1 ring-taupe/50 transition-transform duration-300 group-hover:-translate-y-1 sm:size-28">
-                  <ProductImage tone={category.tone} kind={category.icon} alt="" />
+                  <ProductImage
+                    src={pexelsPhoto(category.photo, 300)}
+                    tone={category.tone}
+                    alt=""
+                  />
                 </span>
                 <span className="mt-3 text-sm font-medium underline-offset-4 group-hover:underline">
                   {category.name}
                 </span>
-                <span className="text-xs text-muted">{category.count}+ items</span>
               </Link>
             </li>
           ))}

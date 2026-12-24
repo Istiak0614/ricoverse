@@ -2,6 +2,7 @@
 // Brand story block. Edit the copy with the real RICOVERSE story.
 import { Link } from 'react-router';
 import { ProductImage } from '@/components/product/ProductImage';
+import { pexelsPhoto, studioPhotos } from '@/lib/photos';
 
 export function StudioStory() {
   return (
@@ -9,10 +10,20 @@ export function StudioStory() {
       <div className="container-site grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div className="grid grid-cols-2 gap-3">
           <div className="aspect-[3/4] overflow-hidden">
-            <ProductImage tone="taupe" kind="shirt" alt="Fabric swatches on the studio table" />
+            <ProductImage
+              src={pexelsPhoto(studioPhotos[0].id, 700)}
+              alt={studioPhotos[0].alt}
+              tone="taupe"
+              sizes="(min-width: 1024px) 22vw, 45vw"
+            />
           </div>
           <div className="mt-12 aspect-[3/4] overflow-hidden">
-            <ProductImage tone="stone" kind="dress" alt="A tailor finishing a seam by hand" />
+            <ProductImage
+              src={pexelsPhoto(studioPhotos[1].id, 700)}
+              alt={studioPhotos[1].alt}
+              tone="stone"
+              sizes="(min-width: 1024px) 22vw, 45vw"
+            />
           </div>
         </div>
 

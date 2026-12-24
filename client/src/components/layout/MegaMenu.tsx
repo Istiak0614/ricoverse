@@ -53,7 +53,7 @@ function MegaPanel({ item, id }: { item: NavItem; id: string }) {
           <Link
             to={item.feature.href}
             className={cn(
-              'group relative flex aspect-[4/5] flex-col justify-end overflow-hidden p-5 text-paper',
+              'group relative flex aspect-[4/5] flex-col justify-end overflow-hidden p-5 whitespace-normal text-paper',
               toneClass[item.feature.tone],
             )}
           >

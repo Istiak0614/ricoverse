@@ -19,3 +19,10 @@ Images are linked from `images.pexels.com`, not stored in this repo.
 | Kids Everyday Crew Tee | [4720383](https://www.pexels.com/photo/boy-in-white-crew-neck-t-shirt-holding-chocolate-jar-4720383/), [32071161](https://www.pexels.com/photo/young-girl-in-black-t-shirt-posing-in-studio-32071161/) |
 | Girls Lace Party Dress | [32624873](https://www.pexels.com/photo/adorable-child-in-elegant-yellow-dress-portrait-32624873/) |
 | Kids Knit Joggers | [5560026](https://www.pexels.com/photo/boy-in-green-sweater-and-brown-pants-5560026/) |
+
+## Home page
+
+| Where | Photos (Pexels pages) |
+|---|---|
+| Hero row, category circles, kids banner | Reuses the catalogue photos above |
+| “From our studio” | [22441297](https://www.pexels.com/photo/shirt-on-hanger-on-branch-22441297/), [17281873](https://www.pexels.com/photo/white-shirts-on-the-hangers-17281873/) |

@@ -20,16 +20,16 @@ export const mockAdminStats: AdminStats = {
   cancelled: 3,
   daily: days,
   bestSellers: [
-    { productId: 'p1', title: 'The Column Dress', quantity: 18, revenue: 122400 },
+    { productId: 'p1', title: 'Washed Linen Column Dress', quantity: 18, revenue: 122400 },
     { productId: 'p2', title: 'Linen Camp Shirt', quantity: 14, revenue: 49000 },
-    { productId: 'p3', title: 'Structured Tote', quantity: 9, revenue: 40500 },
+    { productId: 'p3', title: 'Kids Plaid Cotton Shirt', quantity: 9, revenue: 13050 },
   ],
   newCustomers: 27,
   pipeline: { pending: 4, processing: 2, shipped: 5 },
   lowStock: [
     {
       productId: 'p1',
-      title: 'The Column Dress',
+      title: 'Washed Linen Column Dress',
       slug: 'the-column-dress',
       image: null,
       sku: 'A',
