@@ -184,3 +184,80 @@ export const useSetReviewHidden = () => {
     onError,
   });
 };
+
+// ── CR-3: delete / archive / restore / bulk ─────────────────────────────
+
+/** Asked when the Delete box opens: how many orders contain it */
+export const useDeleteCheck = (id: string | null) =>
+  useQuery({
+    queryKey: ['admin', 'delete-check', id],
+    queryFn: () => adminApi.deleteCheck(id!),
+    enabled: Boolean(id),
+    staleTime: 0,
+  });
+
+const useRefreshProducts = () => {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+    void queryClient.invalidateQueries({ queryKey: ['products'] });
+  };
+};
+
+export const useDeleteProduct = () => {
+  const refresh = useRefreshProducts();
+  return useMutation({
+    mutationFn: (id: string) => adminApi.deleteProduct(id),
+    onSuccess: ({ result, title }) => {
+      refresh();
+      toast.success(
+        result === 'deleted' ? `${title} was deleted` : `${title} was archived (it has orders)`,
+      );
+    },
+    onError,
+  });
+};
+
+export const useRestoreProduct = () => {
+  const refresh = useRefreshProducts();
+  return useMutation({
+    mutationFn: (id: string) => adminApi.restoreProduct(id),
+    onSuccess: (p) => {
+      refresh();
+      toast.success(`${p.title} is back — hidden until you show it`);
+    },
+    onError,
+  });
+};
+
+const BULK_DONE: Record<string, string> = {
+  show: 'now in the shop',
+  hide: 'hidden',
+  archive: 'archived',
+  restore: 'restored (hidden)',
+};
+
+export const useBulkProducts = () => {
+  const refresh = useRefreshProducts();
+  return useMutation({
+    mutationFn: ({
+      ids,
+      action,
+    }: {
+      ids: string[];
+      action: 'show' | 'hide' | 'archive' | 'restore';
+    }) => adminApi.bulkProducts(ids, action),
+    onSuccess: ({ action, changed, matched }) => {
+      refresh();
+      const skipped = matched - changed;
+      toast.success(
+        `${changed} product${changed === 1 ? '' : 's'} ${BULK_DONE[action]}` +
+          (skipped > 0
+            ? ` · ${skipped} already were${action === 'show' ? ' (or archived)' : ''}`
+            : ''),
+      );
+    },
+    onError,
+  });
+};

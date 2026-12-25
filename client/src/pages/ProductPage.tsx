@@ -5,11 +5,27 @@ import { useParams } from 'react-router';
 import { getErrorMessage } from '@/api/axios';
 import { ProductDetailSkeleton } from '@/components/product/ProductDetailSkeleton';
 import { ProductDetailView } from '@/components/product/ProductDetailView';
+import { RecentlyViewed } from '@/components/product/RecentlyViewed';
+import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { PageMeta } from '@/components/PageMeta';
 import { ProductReviews } from '@/components/reviews/ProductReviews';
 import { Alert } from '@/components/ui/Alert';
 import { useCart } from '@/hooks/useCart';
 import { useProduct, useRelatedProducts } from '@/hooks/useProducts';
+import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+
+/** Remounted per product (key) so it re-reads the list and remembers this product */
+function RecentlyViewedSection({ slug }: { slug: string }) {
+  const recent = useRecentlyViewed(slug);
+  return (
+    <RecentlyViewed
+      products={recent.products}
+      isLoading={recent.isLoading}
+      onClear={recent.clear}
+    />
+  );
+}
 
 export function ProductPage() {
   const { slug } = useParams();
@@ -35,7 +51,10 @@ export function ProductPage() {
   return (
     <>
       <title>{`${item.title} — RICOVERSE`}</title>
-      <meta name="description" content={item.description.slice(0, 155)} />
+      <PageMeta description={item.description} canonicalPath={`/product/${item.slug}`} />
+      <WhatsAppButton
+        message={`Hi RICOVERSE! I have a question about ${item.title}: ${window.location.origin}/product/${item.slug}`}
+      />
       <ProductDetailView
         // Remount when navigating to another product, so the colour/size choice resets
         key={item._id}
@@ -47,6 +66,7 @@ export function ProductPage() {
         }}
         isAdding={bag.isAdding}
         reviews={<ProductReviews productId={item._id} slug={item.slug} />}
+        recentlyViewed={<RecentlyViewedSection key={item.slug} slug={item.slug} />}
       />
     </>
   );

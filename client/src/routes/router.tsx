@@ -57,8 +57,40 @@ export const router = createBrowserRouter([
           },
           {
             path: 'cart',
-            handle: title('Your bag'),
+            handle: { title: 'Your bag', noindex: true } satisfies RouteHandle,
             lazy: async () => ({ Component: (await import('@/pages/CartPage')).CartPage }),
+          },
+          {
+            path: 'help',
+            handle: { title: 'Help & delivery', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/InfoPages')).HelpPage }),
+          },
+          {
+            path: 'about',
+            handle: { title: 'Our story', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/InfoPages')).AboutPage }),
+          },
+          {
+            path: 'privacy',
+            handle: { title: 'Privacy policy', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/InfoPages')).PrivacyPage }),
+          },
+          {
+            path: 'terms',
+            handle: { title: 'Terms & conditions', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/InfoPages')).TermsPage }),
+          },
+          {
+            path: 'refund-policy',
+            handle: { title: 'Refund policy', dynamicTitle: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('@/pages/InfoPages')).RefundPolicyPage }),
+          },
+          {
+            path: 'track-order',
+            handle: { title: 'Track my order', noindex: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('@/pages/TrackOrderPage')).TrackOrderPage,
+            }),
           },
           {
             path: 'product/:slug',
@@ -66,9 +98,10 @@ export const router = createBrowserRouter([
             lazy: async () => ({ Component: (await import('@/pages/ProductPage')).ProductPage }),
           },
 
-          // Any signed-in user (customer or admin)
+          // Any signed-in user (customer or admin) — never in Google
           {
             element: <RequireAuth />,
+            handle: { noindex: true } satisfies RouteHandle,
             children: [
               {
                 path: 'checkout',
@@ -150,8 +183,16 @@ export const router = createBrowserRouter([
       {
         path: 'admin',
         element: <RequireAuth roles={['admin']} />,
-        handle: title('Admin'),
+        handle: { title: 'Admin', noindex: true } satisfies RouteHandle,
         children: [
+          // Printable invoice / packing slip — full page, no admin menu (CR-3)
+          {
+            path: 'orders/:orderNumber/invoice',
+            handle: title('Invoice'),
+            lazy: async () => ({
+              Component: (await import('@/pages/admin/AdminInvoicePage')).AdminInvoicePage,
+            }),
+          },
           {
             element: <AdminLayout />,
             children: [
@@ -237,6 +278,7 @@ export const router = createBrowserRouter([
       // Signed-out users only (signed-in users are sent home)
       {
         element: <GuestOnly />,
+        handle: { noindex: true } satisfies RouteHandle,
         children: [
           {
             element: <AuthLayout />,

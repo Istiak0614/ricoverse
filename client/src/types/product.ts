@@ -78,6 +78,8 @@ export interface ProductListParams {
   sale?: boolean;
   inStock?: boolean;
   featured?: boolean;
+  /** Exact products, comma-separated slugs ("Recently viewed", CR-3) */
+  slugs?: string;
   sort?: ProductSort;
   page?: number;
   limit?: number;
