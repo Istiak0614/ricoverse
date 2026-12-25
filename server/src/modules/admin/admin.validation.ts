@@ -16,6 +16,18 @@ const orderNumber = z.object({
     .regex(/^RV-\d{6}-[A-Z0-9]{4}$/, 'Invalid order number'),
 });
 
+/** Several products at once (CR-3). Archive never deletes — it is the safe bulk "remove". */
+export const BULK_PRODUCT_ACTIONS = ['show', 'hide', 'archive', 'restore'] as const;
+const productBulk = z.object({
+  body: z.object({
+    ids: z
+      .array(objectId('product id'))
+      .min(1, 'Pick at least one product')
+      .max(100, 'At most 100 at a time'),
+    action: z.enum(BULK_PRODUCT_ACTIONS),
+  }),
+});
+
 export const AdminValidation = {
   stats: z.object({
     query: z.object({
@@ -55,11 +67,13 @@ export const AdminValidation = {
       ...page,
       search,
       category: objectId('category').optional(),
-      status: z.enum(['active', 'hidden', 'all']).default('all'),
+      // all = everything except archived; archived = only archived (CR-3)
+      status: z.enum(['active', 'hidden', 'all', 'archived']).default('all'),
       lowStock: queryBoolean.optional(),
     }),
   }),
   productId: z.object({ params: z.object({ id: objectId('product id') }) }),
+  productBulk,
   users: z.object({
     query: z.object({ ...page, search, role: z.enum(['customer', 'admin']).optional() }),
   }),

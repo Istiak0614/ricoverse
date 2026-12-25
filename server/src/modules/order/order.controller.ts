@@ -68,7 +68,14 @@ const cancelMyOrder = catchAsync(async (req, res) => {
   sendResponse(res, { statusCode: 200, message: 'Order cancelled', data });
 });
 
+const trackOrder = catchAsync(async (req, res) => {
+  const { orderNumber, phone } = req.body as { orderNumber: string; phone: string };
+  const data = await OrderService.trackOrder(orderNumber, phone);
+  sendResponse(res, { statusCode: 200, message: 'Order found', data });
+});
+
 export const OrderController = {
+  trackOrder,
   switchToCod,
   getCheckoutOptions,
   createOrder,

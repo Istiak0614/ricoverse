@@ -16,6 +16,7 @@ import { Review } from '../review/review.model';
 import { ReviewService } from '../review/review.service';
 import { User } from '../user/user.model';
 import { canMoveTo, LOW_STOCK, rangeStart, summarizeOrders } from './admin.rules';
+import type { BULK_PRODUCT_ACTIONS } from './admin.validation';
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const meta = (page: number, limit: number, total: number) => ({
@@ -274,11 +275,14 @@ const listProducts = async (q: {
   limit: number;
   search?: string;
   category?: string;
-  status: 'active' | 'hidden' | 'all';
+  status: 'active' | 'hidden' | 'all' | 'archived';
   lowStock?: boolean;
 }) => {
-  const filter: QueryFilter<IProduct> = {};
-  if (q.status !== 'all') filter.isActive = q.status === 'active';
+  // Archived products only show when asked for (CR-3)
+  const filter: QueryFilter<IProduct> = {
+    isArchived: q.status === 'archived' ? true : { $ne: true },
+  };
+  if (q.status === 'active' || q.status === 'hidden') filter.isActive = q.status === 'active';
   if (q.category) filter.category = q.category;
   if (q.lowStock) filter['variants.stock'] = { $lte: LOW_STOCK };
   if (q.search) filter.title = new RegExp(escapeRegex(q.search), 'i');
@@ -288,7 +292,7 @@ const listProducts = async (q: {
       .skip((q.page - 1) * q.limit)
       .limit(q.limit)
       .select(
-        'title slug images price discountPrice finalPrice totalStock soldCount isActive isFeatured category variants.stock updatedAt',
+        'title slug images price discountPrice finalPrice totalStock soldCount isActive isArchived isFeatured category variants.stock updatedAt',
       )
       .populate('category', 'name slug')
       .lean(),
@@ -301,6 +305,21 @@ const listProducts = async (q: {
     })),
     meta: meta(q.page, q.limit, total),
   };
+};
+
+/**
+ * Show / hide / archive / restore several products at once (CR-3).
+ * "show" skips archived products (restore them first); "restore" brings them back hidden.
+ */
+const bulkProducts = async (ids: string[], action: (typeof BULK_PRODUCT_ACTIONS)[number]) => {
+  const update = {
+    show: { filter: { isArchived: { $ne: true } }, set: { isActive: true } },
+    hide: { filter: {}, set: { isActive: false } },
+    archive: { filter: {}, set: { isArchived: true, isActive: false, isFeatured: false } },
+    restore: { filter: { isArchived: true }, set: { isArchived: false, isActive: false } },
+  }[action];
+  const result = await Product.updateMany({ _id: { $in: ids }, ...update.filter }, update.set);
+  return { action, matched: ids.length, changed: result.modifiedCount };
 };
 
 /** Full product for the editor — hidden products too */
@@ -404,6 +423,7 @@ export const AdminService = {
   listRefundsNeeded,
   listProducts,
   getProduct,
+  bulkProducts,
   listCategories,
   listUsers,
   listReviews,

@@ -100,5 +100,6 @@ const orderSchema = new Schema<IOrder>(
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, createdAt: -1 }); // admin list (WEB-12)
 orderSchema.index({ 'coupon.code': 1, user: 1 }); // coupon usage limits (WEB-11)
+orderSchema.index({ 'items.product': 1 }); // "has this product been ordered?" (CR-3 delete)
 
 export const Order = model<IOrder>('Order', orderSchema);
