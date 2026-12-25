@@ -3,7 +3,11 @@ import { AppError } from '../../utils/AppError';
 import type { Types } from 'mongoose';
 import { escapeRegex, QueryBuilder } from '../../utils/QueryBuilder';
 import { slugify, uniqueSlug } from '../../utils/slugify';
+import { Cart } from '../cart/cart.model';
 import { Category } from '../category/category.model';
+import { Order } from '../order/order.model';
+import { Review } from '../review/review.model';
+import { Wishlist } from '../wishlist/wishlist.model';
 import {
   compareSizes,
   PRODUCT_LIST_PROJECTION,
@@ -191,6 +195,10 @@ const update = async (id: string, payload: UpdateProductInput) => {
     throw new AppError(400, 'Discount price must be lower than the price');
   }
 
+  if (product.isArchived && payload.isActive) {
+    throw new AppError(409, 'Restore this product from the archive first', 'ARCHIVED');
+  }
+
   // The slug never changes on update, so shared links keep working
   const { variants: newVariants, ...rest } = payload;
   product.set(rest);
@@ -199,10 +207,59 @@ const update = async (id: string, payload: UpdateProductInput) => {
   return product.populate(CATEGORY_FIELDS);
 };
 
-/** Soft delete: hidden from the shop, but old orders can still show it */
-const remove = async (id: string) => {
-  const product = await Product.findByIdAndUpdate(id, { isActive: false });
+/** How many orders contain this product — decides between delete and archive */
+const countOrders = (id: string | Types.ObjectId) => Order.countDocuments({ 'items.product': id });
+
+/** What "Delete" will do, so the admin sees it before confirming */
+const deleteCheck = async (id: string) => {
+  const product = await Product.findById(id).select('title isArchived');
   if (!product) throw new AppError(404, 'Product not found');
+  const orderCount = await countOrders(product._id);
+  return { orderCount, willArchive: orderCount > 0, isArchived: product.isArchived };
+};
+
+/**
+ * Delete (CR-3). A product nobody has ordered is removed for good, along with its place in
+ * carts and wishlists and its reviews. A product that is in any order is archived instead:
+ * hidden everywhere, kept for order history and reports, and restorable.
+ * If someone orders it in the split second before it's removed, that order still has its own
+ * copy of the item (title, price, image), and a later order can't reserve stock on a deleted
+ * product — so nothing breaks.
+ */
+const remove = async (id: string) => {
+  const product = await Product.findById(id).select('_id title');
+  if (!product) throw new AppError(404, 'Product not found');
+  if ((await countOrders(product._id)) > 0) {
+    await Product.updateOne(
+      { _id: product._id },
+      { isArchived: true, isActive: false, isFeatured: false },
+    );
+    return { result: 'archived' as const, title: product.title };
+  }
+  await Promise.all([
+    Cart.updateMany(
+      { 'items.product': product._id },
+      { $pull: { items: { product: product._id } } },
+    ),
+    Wishlist.updateMany(
+      { 'items.product': product._id },
+      { $pull: { items: { product: product._id } } },
+    ),
+    Review.deleteMany({ product: product._id }),
+  ]);
+  await Product.deleteOne({ _id: product._id });
+  return { result: 'deleted' as const, title: product.title };
+};
+
+/** Back from the archive — comes back hidden, so the admin can check it before showing it */
+const restore = async (id: string) => {
+  const product = await Product.findByIdAndUpdate(
+    id,
+    { isArchived: false, isActive: false },
+    { new: true },
+  );
+  if (!product) throw new AppError(404, 'Product not found');
+  return product;
 };
 
 export const ProductService = {
@@ -213,5 +270,7 @@ export const ProductService = {
   getRelated,
   create,
   update,
+  deleteCheck,
   remove,
+  restore,
 };

@@ -62,7 +62,15 @@ const remove = async (id: string) => {
     Category.countDocuments({ parent: category._id }),
   ]);
   if (productCount > 0) {
-    throw new AppError(409, `Move or delete its ${productCount} product(s) first`);
+    // Archived products (CR-3) still belong to it, so old orders and reports keep their category
+    const archived = await Product.countDocuments({ category: category._id, isArchived: true });
+    throw new AppError(
+      409,
+      `Move or delete its ${productCount} product(s) first` +
+        (archived
+          ? ` — ${archived} of them archived (Products → Archived → Edit to move them)`
+          : ''),
+    );
   }
   if (childCount > 0) throw new AppError(409, 'Delete or move its sub-categories first');
 

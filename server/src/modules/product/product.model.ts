@@ -44,6 +44,7 @@ const productSchema = new Schema<IProduct>(
     stockVersion: { type: Number, default: 0, select: false },
     isFeatured: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
+    isArchived: { type: Boolean, default: false },
   },
   { timestamps: true, versionKey: false },
 );

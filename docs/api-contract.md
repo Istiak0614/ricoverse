@@ -513,3 +513,46 @@ Everything under `/admin` is **admins only**. Creating, editing and hiding produ
 | `GET /admin/reviews?page&limit&hidden=true\|false` · `PATCH /admin/reviews/:id { isHidden }` | Moderation. Hiding or showing recalculates the product's stars |
 
 Every admin change to an order is written to `order.adminLog` (`{ action, note, by, at }`), which customers never see.
+
+## CR-3 — delete/archive, bulk, tracking, recently viewed, SEO
+
+### Products (admin)
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/products/:id/delete-check` | `{ orderCount, willArchive, isArchived }` — what Delete will do |
+| DELETE | `/products/:id` | Never ordered → deleted for good (also removed from carts, wishlists; reviews deleted). Ordered → archived. Answers `{ result: "deleted" \| "archived", title }` |
+| POST | `/products/:id/restore` | Out of the archive, comes back **hidden** |
+| PATCH | `/admin/products/bulk` | `{ ids: [...], action: "show" \| "hide" \| "archive" \| "restore" }` (max 100). Answers `{ action, matched, changed }`. "show" skips archived ones |
+| GET | `/admin/products?status=archived` | Only archived. `status=all` (default) leaves archived out |
+
+Archived products are hidden from the shop, can't be shown again with a plain edit (`409 ARCHIVED` — restore first), and keep their category (a category with archived products can't be deleted).
+
+### Products (public)
+
+`GET /products?slugs=a,b,c` — exact products by slug (max 20), used for "Recently viewed".
+
+### Order tracking (public)
+
+`POST /orders/track` `{ "orderNumber": "RV-261210-K7QF", "phone": "01712-345678" }` — any phone format.
+Both must match the order's delivery phone, otherwise `404` "No order matches…". 15 tries per 15 minutes per IP.
+
+```json
+{ "orderNumber": "RV-261210-K7QF", "createdAt": "…", "orderStatus": "shipped",
+  "paymentMethod": "cod", "paymentStatus": "pending", "shippingMethod": "standard", "shippingZone": "inside_dhaka",
+  "statusHistory": [{ "status": "pending", "at": "…" }, { "status": "shipped", "at": "…", "note": "Pathao 12345" }],
+  "items": [{ "title": "…", "image": "…", "size": "M", "color": "White", "quantity": 1, "lineTotal": 2900 }],
+  "subtotal": 2900, "shippingFee": 60, "discount": 0, "total": 2960,
+  "firstName": "Nadia", "district": "Dhaka" }
+```
+
+No address, email or full name is returned.
+
+### SEO
+
+| Path | Use |
+|---|---|
+| `GET /seo/sitemap.xml` | Home, shop sections, categories and every live product. The shop serves it as `/sitemap.xml` (rewrite added in WEB-13) |
+| `GET /seo/share/product/:slug` | Small HTML page with Open Graph tags (photo, title with price, description, availability) for Facebook/WhatsApp link previews. Link-preview robots are sent here by the hosting (WEB-13); people are redirected to the real page |
+
+Links use the first `CLIENT_URLS` entry as the site address — in production that must be the real shop URL.

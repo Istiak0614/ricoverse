@@ -21,6 +21,7 @@ router.patch('/orders/:orderNumber/payment', validateRequest(V.orderPayment), C.
 router.get('/refunds', C.refunds);
 
 router.get('/products', validateRequest(V.products), C.products);
+router.patch('/products/bulk', validateRequest(V.productBulk), C.productBulk);
 router.get('/products/:id', validateRequest(V.productId), C.product);
 router.get('/categories', C.categories);
 

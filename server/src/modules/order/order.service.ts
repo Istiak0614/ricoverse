@@ -4,6 +4,7 @@
 import { config } from '../../config';
 import { zoneOf } from '../../constants/bdDistricts';
 import { AppError } from '../../utils/AppError';
+import { normalizeBdPhone } from '../../utils/phone';
 import { withLock } from '../../utils/lock';
 import { formatTaka } from '../../utils/money';
 import { CartService } from '../cart/cart.service';
@@ -237,6 +238,31 @@ const getMyOrder = async (userId: string, orderNumber: string) => {
   return order;
 };
 
+/**
+ * Public order tracking (CR-3). Both the order number AND the delivery phone must match, and the
+ * answer leaves out the address and the customer's details — only what's needed to follow
+ * the parcel. A wrong pair always answers the same "not found", so it can't be used to probe.
+ */
+const trackOrder = async (orderNumber: string, phoneInput: string) => {
+  const phone = normalizeBdPhone(phoneInput);
+  const order = phone
+    ? await Order.findOne({ orderNumber })
+        .select(
+          'orderNumber createdAt orderStatus paymentMethod paymentStatus shippingMethod shippingZone statusHistory items.product items.sku items.slug items.category items.title items.image items.size items.color items.quantity items.lineTotal subtotal shippingFee discount coupon total cancelReason shippingAddress.phone shippingAddress.fullName shippingAddress.district',
+        )
+        .lean()
+    : null;
+  if (!order || normalizeBdPhone(order.shippingAddress.phone) !== phone) {
+    throw new AppError(404, 'No order matches that order number and phone number');
+  }
+  const { shippingAddress, ...rest } = order;
+  return {
+    ...rest,
+    firstName: shippingAddress.fullName.split(' ')[0],
+    district: shippingAddress.district,
+  };
+};
+
 const cancelMyOrder = async (userId: string, orderNumber: string, reason?: string) => {
   const found = await Order.exists({ orderNumber, user: userId });
   if (!found) throw new AppError(404, 'Order not found');
@@ -312,6 +338,7 @@ export const OrderService = {
   createOrder,
   getMyOrders,
   getMyOrder,
+  trackOrder,
   cancelMyOrder,
   switchToCod,
   /** For the payment module (unpaid online orders that ran out of time) */

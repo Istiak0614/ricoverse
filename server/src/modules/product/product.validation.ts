@@ -98,6 +98,10 @@ const listQuery = z.object({
   size: csv(10).optional(), // size=S,M
   color: csv(30).optional(), // color=ivory,ink
   tag: z.string().trim().toLowerCase().max(30).optional(),
+  // Exact products by slug, e.g. "recently viewed" (CR-3). Max 20, returned in any order.
+  slugs: csv(120)
+    .transform((list) => list.map((slug) => slug.toLowerCase()))
+    .optional(),
   sale: queryBoolean.optional(),
   inStock: queryBoolean.optional(),
   featured: queryBoolean.optional(),

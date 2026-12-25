@@ -88,6 +88,8 @@ export const config = {
   port: env.PORT,
   databaseUrl: env.DATABASE_URL,
   clientUrls: env.CLIENT_URLS.split(',').map((url) => url.trim()),
+  /** The shop's public address, for sitemap and share links: the first CLIENT_URLS entry (CR-3) */
+  siteUrl: env.CLIENT_URLS.split(',')[0].trim().replace(/\/+$/, ''),
   jwt: {
     accessSecret: env.JWT_ACCESS_SECRET,
     refreshSecret: env.JWT_REFRESH_SECRET,

@@ -41,8 +41,13 @@ export interface IProduct {
   /** Goes up on every stock change. Orders only change stock if it hasn't moved (see product.stock.ts) */
   stockVersion: number;
   isFeatured: boolean;
-  /** false = hidden from the shop (soft delete) */
+  /** false = hidden from the shop */
   isActive: boolean;
+  /**
+   * Deleted by an admin but kept because orders point at it (CR-3). Always hidden from the shop
+   * and left out of the admin list unless "Archived" is picked. Can be restored.
+   */
+  isArchived: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

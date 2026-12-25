@@ -62,6 +62,14 @@ export const AdminController = {
   product: catchAsync(async (req, res) => {
     sendResponse(res, ok('Product fetched', await AdminService.getProduct(String(req.params.id))));
   }),
+  productBulk: catchAsync(async (req, res) => {
+    const { ids, action } = req.body as {
+      ids: string[];
+      action: 'show' | 'hide' | 'archive' | 'restore';
+    };
+    const data = await AdminService.bulkProducts(ids, action);
+    sendResponse(res, ok(`${data.changed} product(s) updated`, data));
+  }),
   categories: catchAsync(async (_req, res) => {
     sendResponse(res, ok('Categories fetched', await AdminService.listCategories()));
   }),

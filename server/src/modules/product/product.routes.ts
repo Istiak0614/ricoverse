@@ -29,6 +29,8 @@ router.patch(
   validateRequest(ProductValidation.update),
   ProductController.update,
 );
+router.get('/:id/delete-check', auth(USER_ROLE.admin), ProductController.deleteCheck);
 router.delete('/:id', auth(USER_ROLE.admin), ProductController.remove);
+router.post('/:id/restore', auth(USER_ROLE.admin), ProductController.restore);
 
 export const ProductRoutes = router;

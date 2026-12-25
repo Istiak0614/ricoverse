@@ -43,12 +43,31 @@ const update = catchAsync(async (req, res) => {
   sendResponse(res, { statusCode: 200, message: 'Product updated', data });
 });
 
+const deleteCheck = catchAsync(async (req, res) => {
+  const data = await ProductService.deleteCheck(String(req.params.id));
+  sendResponse(res, { statusCode: 200, message: 'Delete check', data });
+});
+
 const remove = catchAsync(async (req, res) => {
-  await ProductService.remove(String(req.params.id));
-  sendResponse(res, { statusCode: 200, message: 'Product removed from the shop', data: null });
+  const data = await ProductService.remove(String(req.params.id));
+  sendResponse(res, {
+    statusCode: 200,
+    message:
+      data.result === 'deleted'
+        ? `${data.title} was deleted`
+        : `${data.title} has orders, so it was archived instead`,
+    data,
+  });
+});
+
+const restore = catchAsync(async (req, res) => {
+  const data = await ProductService.restore(String(req.params.id));
+  sendResponse(res, { statusCode: 200, message: `${data.title} is back (hidden)`, data });
 });
 
 export const ProductController = {
+  deleteCheck,
+  restore,
   getProducts,
   getFilterOptions,
   getSuggestions,

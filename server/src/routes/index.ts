@@ -9,6 +9,7 @@ import { HealthRoutes } from '../modules/health/health.routes';
 import { CouponRoutes } from '../modules/coupon/coupon.routes';
 import { OrderRoutes } from '../modules/order/order.routes';
 import { ReviewRoutes } from '../modules/review/review.routes';
+import { SeoRoutes } from '../modules/seo/seo.routes';
 import { PaymentRoutes } from '../modules/payment/payment.routes';
 import { ProductRoutes } from '../modules/product/product.routes';
 import { UploadRoutes } from '../modules/upload/upload.routes';
@@ -31,6 +32,7 @@ const moduleRoutes: { path: string; route: Router }[] = [
   { path: '/reviews', route: ReviewRoutes },
   { path: '/coupons', route: CouponRoutes },
   { path: '/admin', route: AdminRoutes },
+  { path: '/seo', route: SeoRoutes },
 ];
 
 moduleRoutes.forEach(({ path, route }) => router.use(path, route));

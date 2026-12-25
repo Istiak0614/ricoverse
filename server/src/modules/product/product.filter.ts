@@ -42,6 +42,7 @@ export const buildProductFilter = async (
     filter['colors.name'] = { $in: exactInsensitive(q.color) };
   }
   if (q.tag) filter.tags = q.tag;
+  if (q.slugs?.length) filter.slug = { $in: q.slugs };
   if (q.sale) filter.discountPrice = { $ne: null };
   if (q.inStock) filter.totalStock = { $gt: 0 };
   if (q.featured) filter.isFeatured = true;

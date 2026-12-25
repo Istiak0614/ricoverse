@@ -13,6 +13,14 @@ const orderNumberParam = z.object({
     .regex(/^RV-\d{6}-[A-Z0-9]{4}$/, 'Invalid order number'),
 });
 
+/** Track an order without signing in (CR-3): the order number plus the delivery phone */
+const track = z.object({
+  body: z.object({
+    orderNumber: orderNumberParam.shape.orderNumber,
+    phone: z.string().trim().min(6, 'Enter the phone number used for delivery').max(20),
+  }),
+});
+
 const createOrder = z
   .object({
     /** A new random id per visit to the checkout page (crypto.randomUUID()) */
@@ -51,6 +59,7 @@ export const OrderValidation = {
     }),
   }),
   orderNumber: z.object({ params: orderNumberParam }),
+  track,
   paymentMethod: z.object({
     params: orderNumberParam,
     body: z.object({ paymentMethod: z.literal('cod', 'Only cash on delivery can be chosen here') }),
