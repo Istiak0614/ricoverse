@@ -3,10 +3,10 @@
 Drop the RICOVERSE logo here and it appears across the site automatically (header, footer,
 sign-in page, admin sidebar). No code changes are needed; restart `npm run dev` if it doesn't show.
 
-| File | Used on | Notes |
-| --- | --- | --- |
-| `logo.svg` (or `logo.png` / `logo.webp`) | Light backgrounds: header, footer, sign-in | **Required** to replace the text wordmark |
-| `logo-light.svg` (or `.png` / `.webp`) | Dark backgrounds: admin sidebar | Optional. Without it, `logo` is turned white automatically (fine for one-colour logos) |
+| File                                     | Used on                                    | Notes                                                                                  |
+| ---------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `logo.svg` (or `logo.png` / `logo.webp`) | Light backgrounds: header, footer, sign-in | **Required** to replace the text wordmark                                              |
+| `logo-light.svg` (or `.png` / `.webp`)   | Dark backgrounds: admin sidebar            | Optional. Without it, `logo` is turned white automatically (fine for one-colour logos) |
 
 Tips:
 

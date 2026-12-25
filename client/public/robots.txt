@@ -1,0 +1,10 @@
+# RICOVERSE (CR-3)
+User-agent: *
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Allow: /
+
+# WEB-13 (deploy) adds the full address here, e.g.
+# Sitemap: https://ricoverse.com/sitemap.xml

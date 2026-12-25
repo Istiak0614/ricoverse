@@ -59,6 +59,9 @@ import type { AppliedCoupon } from '@/types/coupon';
 import { CheckoutView } from '@/components/checkout/CheckoutView';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { OrderTimeline } from '@/components/orders/OrderTimeline';
+import { TrackOrderView } from '@/components/orders/TrackOrderView';
+import { InvoiceView } from '@/components/admin/InvoiceView';
+import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { mockFilterOptions } from '@/mocks/products';
 import type { Cart, CartLine } from '@/types/cart';
 
@@ -544,6 +547,24 @@ export function StyleGuidePage() {
               description="When you place an order it will appear here."
               action={<Button variant="outline">Start shopping</Button>}
             />
+          </div>
+        </Section>
+
+        <Section id="cr3" title="Track order, invoice, WhatsApp (CR-3, mock data)">
+          <div className="space-y-12">
+            <div className="border border-line">
+              <TrackOrderView
+                onSubmit={() => {}}
+                defaultValues={{ orderNumber: mockAdminOrder.orderNumber, phone: '01712345678' }}
+                order={{ ...mockAdminOrder, firstName: 'Nadia', district: 'Dhaka' }}
+              />
+            </div>
+            <div className="border border-line bg-cream p-4">
+              <InvoiceView order={mockAdminOrder} kind="invoice" />
+            </div>
+            <div className="relative h-24 border border-dashed border-line">
+              <WhatsAppButton className="absolute" />
+            </div>
           </div>
         </Section>
       </div>

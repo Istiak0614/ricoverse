@@ -1,5 +1,6 @@
 // client/src/components/shop/FilterPanel.tsx
 // The shop's filter controls. Desktop shows it as a sidebar; phones get it inside a drawer.
+// No colour filter since CR-3: the photos show the colour, and the list only added noise.
 // Everything comes in as props, so it runs on mock data (Frontend) or the API (Integration).
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -7,6 +8,7 @@ import { Accordion, AccordionItem } from '@/components/ui/Accordion';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/cn';
 import type { FilterOptions } from '@/types/product';
+import { groupSizes } from '@/lib/filterOptions';
 import { PriceRangeSlider } from './PriceRangeSlider';
 
 export interface SelectedFilters {
@@ -108,65 +110,39 @@ export function FilterPanel({
 
       {options.sizes.length > 0 && (
         <AccordionItem title="Size" defaultOpen>
-          <ul className="flex flex-wrap gap-2" aria-label="Size">
-            {options.sizes.map((size) => {
-              const active = selected.sizes.includes(size.value);
-              return (
-                <li key={size.value}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    aria-label={`Size ${size.value}, ${size.count} products`}
-                    onClick={() => onToggle('sizes', size.value)}
-                    className={cn(
-                      'h-9 min-w-11 border px-2.5 font-mono text-xs transition-colors',
-                      active
-                        ? 'border-ink bg-ink text-paper'
-                        : 'border-line text-ink hover:border-ink',
-                    )}
-                  >
-                    {size.value}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </AccordionItem>
-      )}
-
-      {options.colors.length > 0 && (
-        <AccordionItem title="Colour" defaultOpen>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-1" aria-label="Colour">
-            {options.colors.map((color) => {
-              const active = selected.colors.some(
-                (c) => c.toLowerCase() === color.name.toLowerCase(),
-              );
-              return (
-                <li key={color.name}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onToggle('colors', color.name)}
-                    className={cn(
-                      'flex w-full items-center gap-2 py-1.5 text-left text-sm transition-colors',
-                      active ? 'font-medium text-ink' : 'text-ink-soft hover:text-ink',
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'size-5 shrink-0 rounded-pill border border-ink/15',
-                        active && 'ring-2 ring-ink ring-offset-2',
-                      )}
-                      style={{ backgroundColor: color.hex }}
-                    />
-                    <span className="truncate">{color.name}</span>
-                    <span className="sr-only">, {color.count} products</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {/* Women's/men's letters, trouser waists and kids' ages are listed apart (CR-3) */}
+          {groupSizes(options.sizes).map((group, _i, groups) => (
+            <div key={group.label} className="mb-3 last:mb-0">
+              {groups.length > 1 && (
+                <p className="mb-2 font-mono text-eyebrow tracking-[0.14em] text-muted uppercase">
+                  {group.label}
+                </p>
+              )}
+              <ul className="flex flex-wrap gap-2" aria-label={`Size, ${group.label}`}>
+                {group.sizes.map((size) => {
+                  const active = selected.sizes.includes(size.value);
+                  return (
+                    <li key={size.value}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        aria-label={`Size ${size.value}, ${size.count} products`}
+                        onClick={() => onToggle('sizes', size.value)}
+                        className={cn(
+                          'h-9 min-w-11 border px-2.5 font-mono text-xs transition-colors',
+                          active
+                            ? 'border-ink bg-ink text-paper'
+                            : 'border-line text-ink hover:border-ink',
+                        )}
+                      >
+                        {size.value}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </AccordionItem>
       )}
 

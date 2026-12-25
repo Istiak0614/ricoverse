@@ -138,3 +138,21 @@
     @apply font-mono text-eyebrow text-muted uppercase;
   }
 }
+
+/* Invoices and packing slips (CR-3): print only the document, edge to edge */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .invoice {
+    max-width: none;
+    padding: 0;
+  }
+}

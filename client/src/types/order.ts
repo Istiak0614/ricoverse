@@ -113,3 +113,26 @@ export interface PlaceOrderRequest {
   couponCode?: string;
   expectedTotal: number;
 }
+
+/** POST /orders/track (CR-3) — no address or customer details, only what's needed to follow it */
+export interface TrackedOrder extends Pick<
+  Order,
+  | 'orderNumber'
+  | 'createdAt'
+  | 'orderStatus'
+  | 'paymentMethod'
+  | 'paymentStatus'
+  | 'shippingMethod'
+  | 'shippingZone'
+  | 'statusHistory'
+  | 'subtotal'
+  | 'shippingFee'
+  | 'discount'
+  | 'total'
+  | 'coupon'
+  | 'cancelReason'
+> {
+  items: OrderItem[];
+  firstName: string;
+  district: string;
+}

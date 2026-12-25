@@ -42,3 +42,21 @@ export const withSelectedOptions = (
     ],
   };
 };
+
+/** Kids' sizes are ages ("4-5Y"), trouser waists are numbers ("32"), the rest are letters */
+const sizeGroupOf = (value: string) =>
+  /^\d+-\d+Y$/i.test(value) ? 'Kids (age)' : /^\d+$/.test(value) ? 'Waist' : 'Women & Men';
+const GROUP_ORDER = ['Women & Men', 'Waist', 'Kids (age)'];
+
+/** Size buttons in groups, so XS–XXL, 28–36 and 2-3Y–10-11Y don't run together (CR-3) */
+export const groupSizes = <T extends { value: string }>(sizes: T[]) => {
+  const groups = new Map<string, T[]>();
+  for (const size of sizes) {
+    const label = sizeGroupOf(size.value);
+    groups.set(label, [...(groups.get(label) ?? []), size]);
+  }
+  return GROUP_ORDER.filter((label) => groups.has(label)).map((label) => ({
+    label,
+    sizes: groups.get(label)!,
+  }));
+};

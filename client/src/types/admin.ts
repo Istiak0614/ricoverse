@@ -85,6 +85,8 @@ export interface AdminProductRow {
   totalStock: number;
   soldCount: number;
   isActive: boolean;
+  /** Deleted but kept because orders include it (CR-3) */
+  isArchived?: boolean;
   isFeatured: boolean;
   category: CategoryRef | null;
   lowStockVariants: number;
@@ -92,7 +94,14 @@ export interface AdminProductRow {
 }
 
 /** Full product for the editor (hidden ones too) */
-export type AdminProduct = Product & { isActive: boolean };
+export type AdminProduct = Product & { isActive: boolean; isArchived?: boolean };
+
+/** GET /products/:id/delete-check (CR-3) */
+export interface DeleteCheck {
+  orderCount: number;
+  willArchive: boolean;
+  isArchived: boolean;
+}
 
 /** Body of POST /products and PATCH /products/:id */
 export interface ProductInput {
