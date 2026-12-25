@@ -38,7 +38,7 @@ export interface AdminOrderParams {
 export interface AdminProductParams {
   page: number;
   search?: string;
-  status?: 'active' | 'hidden' | 'all';
+  status?: 'active' | 'hidden' | 'all' | 'archived';
   category?: string;
   lowStock?: boolean;
 }

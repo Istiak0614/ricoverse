@@ -164,7 +164,7 @@ export function ProductEditor({
       colors: cleanColors,
       variants,
       isFeatured: parsed.isFeatured,
-      isActive: parsed.isActive,
+      isActive: initial?.isArchived ? false : parsed.isActive,
     });
   });
 
@@ -293,10 +293,18 @@ export function ProductEditor({
             {...register('tags')}
           />
           <div className="flex flex-wrap gap-6 md:col-span-2">
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-4 accent-ink" {...register('isActive')} /> On
-              sale (visible in the shop)
-            </label>
+            {initial?.isArchived ? (
+              <p className="w-full border border-line bg-cream px-4 py-3 text-sm text-ink-soft">
+                This product is <strong className="text-ink">archived</strong>: it was deleted but
+                is kept because orders include it. Restore it from Products → Archived to sell it
+                again.
+              </p>
+            ) : (
+              <label className="flex items-center gap-3 text-sm">
+                <input type="checkbox" className="size-4 accent-ink" {...register('isActive')} /> On
+                sale (visible in the shop)
+              </label>
+            )}
             <label className="flex items-center gap-3 text-sm">
               <input type="checkbox" className="size-4 accent-ink" {...register('isFeatured')} />{' '}
               Featured on the home page

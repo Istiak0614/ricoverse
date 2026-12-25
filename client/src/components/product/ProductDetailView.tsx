@@ -1,7 +1,7 @@
 // client/src/components/product/ProductDetailView.tsx
 // The whole product page as props, so it runs on mock data (Frontend) or the API (Integration).
 // `onAddToBag` receives the chosen variant and quantity. The heart uses WishlistContext.
-import { Check, Heart, Truck } from 'lucide-react';
+import { Check, Flame, Heart, Truck } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Accordion, AccordionItem } from '@/components/ui/Accordion';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -29,6 +29,8 @@ interface ProductDetailViewProps {
   related?: ProductSummary[];
   /** The reviews section */
   reviews?: ReactNode;
+  /** "Recently viewed" row under "You might also like" (CR-3) */
+  recentlyViewed?: ReactNode;
   isRelatedLoading?: boolean;
   onAddToBag: (variant: ProductVariant, quantity: number) => void | Promise<void>;
   isAdding?: boolean;
@@ -40,6 +42,7 @@ export function ProductDetailView({
   product,
   related = [],
   reviews,
+  recentlyViewed,
   isRelatedLoading,
   onAddToBag,
   isAdding,
@@ -188,12 +191,17 @@ export function ProductDetailView({
           </div>
 
           <ul className="mt-4 space-y-1.5 text-xs text-ink-soft">
-            {size && stock > 0 && (
+            {size && stock > 0 && stock <= LOW_STOCK && (
+              // Low stock stands out (CR-3) — it helps people decide, and it's true
+              <li className="flex items-center gap-2 text-sm font-medium text-bronze-dark">
+                <Flame className="size-4" aria-hidden="true" />
+                Only {stock} left in {size} — order soon
+              </li>
+            )}
+            {size && stock > LOW_STOCK && (
               <li className="flex items-center gap-2">
                 <Check className="size-3.5 text-success" aria-hidden="true" />
-                {stock <= LOW_STOCK
-                  ? `Only ${stock} left in ${size}`
-                  : 'In stock — ships in 1–3 days'}
+                In stock — ships in 1–3 days
               </li>
             )}
             <li className="flex items-center gap-2">
@@ -231,6 +239,8 @@ export function ProductDetailView({
           <ProductGrid products={related} isLoading={isRelatedLoading} skeletonCount={4} />
         </section>
       )}
+
+      {recentlyViewed}
 
       <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
     </div>
