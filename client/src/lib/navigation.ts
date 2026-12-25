@@ -132,21 +132,20 @@ export const footerNav: NavColumn[] = [
   {
     title: 'Help',
     links: [
-      { label: 'Delivery', href: '/help/delivery' },
-      { label: 'Returns & exchanges', href: '/help/returns' },
-      { label: 'Size guide', href: '/help/size-guide' },
-      { label: 'Track your order', href: '/account/orders' },
-      { label: 'Contact us', href: '/contact' },
+      { label: 'Delivery', href: '/help#delivery' },
+      { label: 'Returns & exchanges', href: '/help#returns' },
+      { label: 'Size guide', href: '/help#size-guide' },
+      { label: 'Track my order', href: '/track-order' },
+      { label: 'Contact us', href: '/help#contact' },
     ],
   },
   {
     title: 'RICOVERSE',
     links: [
       { label: 'Our story', href: '/about' },
-      { label: 'Journal', href: '/journal' },
-      { label: 'Careers', href: '/careers' },
       { label: 'Privacy policy', href: '/privacy' },
-      { label: 'Terms', href: '/terms' },
+      { label: 'Terms & conditions', href: '/terms' },
+      { label: 'Refund policy', href: '/refund-policy' },
     ],
   },
 ];

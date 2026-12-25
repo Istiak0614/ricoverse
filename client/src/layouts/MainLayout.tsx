@@ -1,11 +1,14 @@
 // client/src/layouts/MainLayout.tsx
 // Page shell for the customer site: sticky header, page, footer.
-import { Outlet } from 'react-router';
+import { Outlet, useMatch } from 'react-router';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { WishlistProvider } from '@/components/wishlist/WishlistProvider';
 
 export function MainLayout() {
+  // Product pages show their own WhatsApp button that names the product (CR-3)
+  const onProductPage = useMatch('/product/:slug');
   return (
     // WishlistProvider: hearts on every product card and the product page
     <WishlistProvider>
@@ -21,6 +24,7 @@ export function MainLayout() {
           <Outlet />
         </main>
         <Footer />
+        {!onProductPage && <WhatsAppButton />}
       </div>
     </WishlistProvider>
   );

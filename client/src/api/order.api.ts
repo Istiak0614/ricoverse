@@ -7,8 +7,9 @@ import type {
   CheckoutOptions,
   Order,
   OrderListItem,
-  PlacedOrder,
   PlaceOrderRequest,
+  PlacedOrder,
+  TrackedOrder,
 } from '@/types/order';
 
 export const addressApi = {
@@ -33,6 +34,10 @@ export const addressApi = {
 };
 
 export const orderApi = {
+  /** Public tracking with order number + delivery phone (CR-3) */
+  track: async (body: { orderNumber: string; phone: string }) =>
+    (await api.post<ApiResponse<TrackedOrder>>('/orders/track', body)).data.data,
+
   checkoutOptions: async () =>
     (await api.get<ApiResponse<CheckoutOptions>>('/orders/checkout-options')).data.data,
 

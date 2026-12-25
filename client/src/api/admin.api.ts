@@ -12,6 +12,7 @@ import type {
   AdminUserRow,
   CategoryInput,
   CouponInput,
+  DeleteCheck,
   ProductInput,
   RefundToDo,
 } from '@/types/admin';
@@ -70,6 +71,22 @@ export const adminApi = {
   updateProduct: (id: string, input: Partial<ProductInput>) =>
     data(api.patch<ApiResponse<AdminProduct>>(`/products/${id}`, input)),
   /** Photos → Cloudinary URLs (503 if Cloudinary isn't set up in server/.env) */
+  /** What Delete will do: delete for good, or archive because orders include it (CR-3) */
+  deleteCheck: (id: string) =>
+    data(api.get<ApiResponse<DeleteCheck>>(`/products/${id}/delete-check`)),
+  deleteProduct: (id: string) =>
+    data(
+      api.delete<ApiResponse<{ result: 'deleted' | 'archived'; title: string }>>(`/products/${id}`),
+    ),
+  restoreProduct: (id: string) =>
+    data(api.post<ApiResponse<AdminProduct>>(`/products/${id}/restore`)),
+  bulkProducts: (ids: string[], action: 'show' | 'hide' | 'archive' | 'restore') =>
+    data(
+      api.patch<ApiResponse<{ action: string; matched: number; changed: number }>>(
+        '/admin/products/bulk',
+        { ids, action },
+      ),
+    ),
   uploadImages: async (files: File[]) => {
     const form = new FormData();
     files.forEach((f) => form.append('images', f));

@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { getErrorMessage } from '@/api/axios';
 import { ActiveFilters } from '@/components/shop/ActiveFilters';
 import { FilterPanel } from '@/components/shop/FilterPanel';
+import { PageMeta } from '@/components/PageMeta';
 import { ShopView } from '@/components/shop/ShopView';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +34,11 @@ export function ShopPage() {
   return (
     <>
       <title>{`${title} — RICOVERSE`}</title>
+      <PageMeta
+        description={`Shop ${title.toLowerCase() === 'shop' ? 'clothing for women, men and kids' : title} at RICOVERSE — designed in Dhaka, cash on delivery across Bangladesh.`}
+        // Filters, sort and page all show the same products: one address for Google
+        canonicalPath={`/shop${params.gender ? `?gender=${params.gender}` : params.category ? `?category=${params.category}` : ''}`}
+      />
       <ShopView
         title={title}
         eyebrow={eyebrow}
